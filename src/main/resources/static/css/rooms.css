@@ -1,0 +1,158 @@
+/* Room browsing, public home sections and admin room management. */
+
+/* ---------- Placeholder tones (one per category) ---------- */
+.tone-0 { --tone-a: #16305a; --tone-b: #244274; }
+.tone-1 { --tone-a: #8f6f32; --tone-b: #c9a96a; }
+.tone-2 { --tone-a: #0b1f3a; --tone-b: #16305a; }
+.tone-3 { --tone-a: #2f5f55; --tone-b: #4d8576; }
+
+/* ---------- Room media ---------- */
+.room-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--srms-ivory-200); }
+.room-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.room-media__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--tone-a, #16305a), var(--tone-b, #244274));
+  color: rgba(250, 246, 236, 0.75);
+  font-size: 2rem;
+}
+.room-thumb { width: 64px; flex: none; border-radius: var(--srms-radius-sm); overflow: hidden; }
+.room-thumb .room-media__placeholder { font-size: 1.1rem; }
+
+/* ---------- Room cards ---------- */
+.room-card-lg {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-lg);
+  box-shadow: var(--srms-shadow-sm);
+  overflow: hidden;
+}
+.room-card-lg__link { display: block; }
+.room-card-lg__body { display: flex; flex-direction: column; flex: 1; padding: 1.15rem 1.25rem 1.25rem; }
+.room-card-lg__category { margin: 0 0 0.15rem; font-size: 0.8125rem; color: var(--srms-gold-700); font-weight: 500; }
+.room-card-lg__title { font-family: var(--srms-font-body); font-size: 1.15rem; font-weight: 600; margin: 0 0 0.5rem; }
+.room-card-lg__title a { color: var(--srms-navy-900); text-decoration: none; }
+.room-card-lg__title a:hover { text-decoration: underline; }
+.room-card-lg__desc { color: var(--srms-muted); font-size: 0.9375rem; margin: 0 0 0.75rem; }
+.room-card-lg__meta { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.25rem; font-size: 0.875rem; color: var(--srms-muted); }
+.room-card-lg__meta i { color: var(--srms-gold-700); margin-right: 0.3rem; }
+.room-card-lg__foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+
+.room-price { margin: 0; line-height: 1.2; }
+.room-price__amount { font-family: var(--srms-font-display); font-size: 1.35rem; font-weight: 600; color: var(--srms-navy-900); }
+.room-price__unit { display: block; font-size: 0.8125rem; color: var(--srms-muted); }
+.room-price--lg .room-price__amount { font-size: 2rem; }
+.room-price--lg .room-price__unit { display: inline; margin-left: 0.35rem; }
+.room-price__total { width: 100%; margin: 0; font-size: 0.875rem; color: var(--srms-muted); order: 3; }
+
+/* ---------- Search strip on the home page ---------- */
+.search-strip-wrap { position: relative; z-index: 2; margin-top: -2.5rem; }
+.search-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 1rem;
+  align-items: end;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-lg);
+  box-shadow: var(--srms-shadow-md);
+}
+.search-strip__btn { padding-block: 0.65rem; }
+@media (max-width: 767.98px) {
+  .search-strip { grid-template-columns: 1fr; }
+}
+
+/* ---------- Home page sections ---------- */
+.band--tint { background: var(--srms-ivory-200); }
+.category-tile {
+  display: block;
+  height: 100%;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-lg);
+  text-decoration: none;
+  color: inherit;
+}
+.category-tile:hover { border-color: var(--srms-gold-500); }
+.category-tile__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--tone-a, #16305a), var(--tone-b, #244274));
+  color: var(--srms-ivory-50);
+  font-size: 1.25rem;
+}
+.category-tile__name { font-family: var(--srms-font-body); font-size: 1.1rem; font-weight: 600; margin: 0 0 0.25rem; }
+.category-tile__desc { color: var(--srms-muted); margin: 0 0 0.75rem; }
+.category-tile__meta { margin: 0; font-size: 0.875rem; color: var(--srms-muted); }
+
+.facility-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-md);
+  font-weight: 500;
+}
+.facility-item i { font-size: 1.25rem; color: var(--srms-gold-700); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+.gallery-grid__item { margin: 0; aspect-ratio: 1; overflow: hidden; border-radius: var(--srms-radius-md); background: var(--srms-ivory-200); }
+.gallery-grid__item:first-child { grid-column: span 2; grid-row: span 2; }
+.gallery-grid__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 767.98px) {
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.contact-item { display: flex; gap: 1rem; align-items: flex-start; }
+.contact-item > i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--srms-navy-900); color: var(--srms-gold-300); font-size: 1.15rem; }
+.contact-item h3 { font-family: var(--srms-font-body); font-size: 1rem; font-weight: 600; margin: 0 0 0.2rem; }
+.contact-item p { margin: 0; }
+
+/* ---------- Room search page ---------- */
+.page-banner { background: var(--srms-navy-900); color: var(--srms-ivory-50); padding: 2.5rem 0 2.25rem; margin-bottom: 2rem; }
+.page-banner h1 { color: var(--srms-ivory-50); font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 0.35rem; }
+.page-banner p { margin: 0; color: rgba(250, 246, 236, 0.75); }
+.filter-panel { background: #fff; border: 1px solid var(--srms-line); border-radius: var(--srms-radius-lg); padding: 1.25rem; }
+.filter-panel fieldset { border: 0; padding: 0; margin: 0; }
+.filter-panel legend { float: none; width: auto; padding: 0; }
+.results-count { margin: 0 0 1rem; }
+
+/* ---------- Room details ---------- */
+.gallery-main { border-radius: var(--srms-radius-lg); overflow: hidden; background: var(--srms-ivory-200); aspect-ratio: 4 / 3; }
+.gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-main .room-media { height: 100%; aspect-ratio: auto; }
+.gallery-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.gallery-thumbs__btn { width: 84px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: var(--srms-radius-sm); overflow: hidden; background: none; }
+.gallery-thumbs__btn:hover, .gallery-thumbs__btn.is-active { border-color: var(--srms-gold-500); }
+.gallery-thumbs__btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.room-meta { color: var(--srms-muted); margin-bottom: 0.75rem; }
+.room-description { white-space: pre-line; }
+.facility-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; }
+.facility-list i { color: var(--srms-gold-700); margin-right: 0.4rem; }
+.breadcrumb { --bs-breadcrumb-divider-color: var(--srms-muted); font-size: 0.9rem; }
+
+/* ---------- Admin ---------- */
+.image-manager { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+.image-manager__item { margin: 0; }
+.image-manager__item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--srms-radius-md); display: block; border: 1px solid var(--srms-line); }
+.image-manager__item figcaption { margin-top: 0.5rem; }
+.detail-list { margin: 0; }
+.detail-list dt { font-size: 0.8125rem; color: var(--srms-muted); font-weight: 500; }
+.detail-list dd { margin: 0 0 1rem; }
+.filter-bar { padding: 1.25rem; }
+
+/* Pagination in the SRMS palette */
+.pagination { --bs-pagination-color: var(--srms-navy-900); --bs-pagination-active-bg: var(--srms-navy-900); --bs-pagination-active-border-color: var(--srms-navy-900); --bs-pagination-hover-color: var(--srms-navy-900); --bs-pagination-focus-color: var(--srms-navy-900); --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(201, 169, 106, 0.3); }

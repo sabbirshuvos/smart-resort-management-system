@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Manager dashboard', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Manager dashboard</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('dashboard')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Manager dashboard</h1>
+            <p>Your department at a glance.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/manager/tasks/new}">Assign task</a>
+    </div>
+
+    <div class="alert alert-warning" role="status" th:unless="${hasDepartment}">
+        You are not assigned to a department yet. Ask an administrator to assign you so you can see your team.
+    </div>
+
+    <div th:replace="~{fragments/ui :: announcements(${announcements})}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-people', 'Team members', ${staffCount})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-check2-square', 'Open tasks', ${openTasks})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-exclamation-circle', 'Overdue tasks', ${overdueTasks})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-airplane', 'Leave to decide', ${pendingLeave})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-bell', 'New service requests', ${newServiceRequests})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-calendar-week', 'Shifts today', ${todaysShifts.size()})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-clock-history', 'Checked in today', ${todaysAttendance.size()})}"></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <section class="panel h-100">
+                <div class="panel__head">
+                    <h2>Today's shifts</h2>
+                </div>
+
+                <ul class="list-group list-group-flush" th:if="${!todaysShifts.isEmpty()}">
+                    <li class="list-group-item" th:each="s : ${todaysShifts}">
+                        <strong th:text="${s.employeeName()}">Name</strong>
+                        <span class="text-muted"
+                              th:text="${@ui.time(s.start()) + ' - ' + @ui.time(s.end())}">
+                            08:00 - 16:00
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="panel__body text-muted" th:if="${todaysShifts.isEmpty()}">
+                    No shifts scheduled today.
+                    <a th:href="@{/manager/shifts}">Schedule shifts</a>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-6">
+            <section class="panel h-100">
+                <div class="panel__head">
+                    <h2>My open tasks</h2>
+                </div>
+
+                <ul class="list-group list-group-flush" th:if="${!myTasks.isEmpty()}">
+                    <li class="list-group-item d-flex justify-content-between" th:each="t : ${myTasks}">
+                        <a th:href="@{/manager/tasks/{id}(id=${t.id()})}"
+                           th:text="${t.title()}">Task</a>
+                        <span th:text="${t.dueDate() != null ? @ui.date(t.dueDate()) : ''}">Due</span>
+                    </li>
+                </ul>
+
+                <div class="panel__body text-muted" th:if="${myTasks.isEmpty()}">
+                    Nothing assigned to you.
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

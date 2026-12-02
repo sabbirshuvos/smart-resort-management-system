@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('Room details', ~{::main})}">
+<head>
+    <title>Room details</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <div class="container py-4 py-lg-5">
+        <nav aria-label="Breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/rooms}">Rooms</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="'Room ' + ${room.roomNumber()}">Room 301</li>
+            </ol>
+        </nav>
+
+        <div class="alert alert-warning" role="alert" th:if="${dateError}" th:text="${dateError}">Date error</div>
+
+        <div class="row g-4 g-xl-5">
+            <!-- Gallery -->
+            <div class="col-12 col-lg-7">
+                <div class="gallery-main" th:if="${!room.images().isEmpty()}">
+                    <img id="galleryMain" th:src="@{${room.images().get(0).url()}}"
+                         th:alt="${room.categoryName() + ' ' + room.roomNumber()}">
+                </div>
+                <div class="gallery-thumbs" th:if="${room.images().size() > 1}">
+                    <button type="button" class="gallery-thumbs__btn" th:each="img : ${room.images()}"
+                            th:attr="data-full=@{${img.url()}}" aria-label="Show this photo">
+                        <img th:src="@{${img.url()}}" alt="">
+                    </button>
+                </div>
+                <div class="gallery-main" th:if="${room.images().isEmpty()}">
+                    <div th:replace="~{fragments/rooms :: media(null, ${room.categoryTone()}, ${room.categoryName() + ' ' + room.roomNumber()})}"></div>
+                </div>
+            </div>
+
+            <!-- Summary and booking -->
+            <div class="col-12 col-lg-5">
+                <p class="room-card-lg__category" th:text="${room.categoryName()}">Deluxe Room</p>
+                <h1 class="mb-2" th:text="'Room ' + ${room.roomNumber()}">Room 301</h1>
+                <p class="room-meta">
+                    <i class="bi bi-people" aria-hidden="true"></i> Up to <span th:text="${room.maxGuests()}">2</span> guests
+                </p>
+
+                <p class="room-price room-price--lg">
+                    <span class="room-price__amount"
+                          th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(room.pricePerNight(), 1, 'COMMA', 2, 'POINT')}">4,500.00</span>
+                    <span class="room-price__unit">per night</span>
+                </p>
+
+                <div class="panel mb-3" th:if="${nights != null}">
+                    <div class="panel__body">
+                        <p class="mb-1">
+                            <span th:text="${nights}">2</span> night<span th:if="${nights != 1}">s</span>,
+                            <span th:text="${criteria.checkIn}">2026-12-01</span> to <span th:text="${criteria.checkOut}">2026-12-03</span>
+                        </p>
+                        <p class="mb-0">Room charge:
+                            <strong th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(estimatedTotal, 1, 'COMMA', 2, 'POINT')}">9,000.00</strong>
+                        </p>
+                        <p class="form-text mb-0">Tax and service charge are added to your invoice after confirmation.</p>
+                    </div>
+                </div>
+                <div class="alert alert-warning" role="status" th:if="${tooManyGuests}">
+                    This room sleeps up to <span th:text="${room.maxGuests()}">2</span> guests. Choose a larger room for your group.
+                </div>
+
+                <!-- Booking call to action -->
+                <div class="alert alert-warning" role="status" th:if="${available != null and !available}">
+                    This room is already booked for the dates you chose. Try different dates or look at similar rooms below.
+                </div>
+                <div class="d-grid gap-2 mb-4" th:unless="${tooManyGuests or (available != null and !available)}">
+                    <th:block sec:authorize="isAnonymous()">
+                        <a class="btn btn-gold btn-lg"
+                           th:href="@{/book(roomId=${room.id()}, checkIn=${criteria.checkIn}, checkOut=${criteria.checkOut}, guests=${criteria.guests})}">
+                            Sign in to book
+                        </a>
+                        <p class="form-text text-center mb-0">A guest account is needed to book. You'll return here after signing in.</p>
+                    </th:block>
+                    <th:block sec:authorize="isAuthenticated()">
+                        <a class="btn btn-gold btn-lg" th:if="${bookingEnabled}"
+                           th:href="@{/book(roomId=${room.id()}, checkIn=${criteria.checkIn}, checkOut=${criteria.checkOut}, guests=${criteria.guests})}">
+                            Book this room
+                        </a>
+                        <button type="button" class="btn btn-gold btn-lg" th:unless="${bookingEnabled}" disabled>
+                            Booking opens soon
+                        </button>
+                    </th:block>
+                </div>
+
+                <h2 class="h5">About this room</h2>
+                <p th:if="${room.description()}" th:text="${room.description()}" class="room-description">Description</p>
+                <p th:unless="${room.description()}" class="text-muted">No description yet.</p>
+
+                <h2 class="h5 mt-4" th:if="${!room.facilities().isEmpty()}">Facilities</h2>
+                <ul class="facility-list" th:if="${!room.facilities().isEmpty()}">
+                    <li th:each="f : ${room.facilities()}">
+                        <i class="bi" th:classappend="${f.icon()}" aria-hidden="true"></i>
+                        <span th:text="${f.name()}">Free Wi-Fi</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <section class="mt-5" th:if="${!similarRooms.isEmpty()}">
+            <h2 class="band__title">Similar rooms</h2>
+            <div class="row g-4 mt-1">
+                <div class="col-12 col-md-6 col-lg-4" th:each="r : ${similarRooms}">
+                    <div th:replace="~{fragments/rooms :: card(${r})}"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

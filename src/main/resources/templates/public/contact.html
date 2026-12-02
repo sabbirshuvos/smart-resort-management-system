@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('Contact us', ~{::main})}">
+<head>
+    <title>Contact us</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <section class="page-banner"><div class="container"><h1>Contact us</h1><p>Questions before you book? Send us a message.</p></div></section>
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}">Sent.</div>
+                <form th:action="@{/contact}" th:object="${form}" method="post" novalidate class="panel panel__body">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label" for="name">Your name</label><input type="text" class="form-control" id="name" th:field="*{name}" maxlength="100" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{name}">Invalid.</div></div>
+                        <div class="col-md-6"><label class="form-label" for="email">Email</label><input type="email" class="form-control" id="email" th:field="*{email}" maxlength="190" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{email}">Invalid.</div></div>
+                        <div class="col-12"><label class="form-label" for="subject">Subject</label><input type="text" class="form-control" id="subject" th:field="*{subject}" maxlength="120" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{subject}">Invalid.</div></div>
+                        <div class="col-12"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" th:field="*{message}" rows="6" maxlength="2000" th:errorclass="is-invalid" required></textarea>
+                            <div class="invalid-feedback" th:errors="*{message}">Invalid.</div></div>
+                        <div class="honeypot" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" th:field="*{website}" tabindex="-1" autocomplete="off"></div>
+                        <div class="col-12"><button type="submit" class="btn btn-gold">Send message</button></div>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5"><div class="panel"><div class="panel__body">
+                <h2 class="h5">Reach us directly</h2><p class="mb-1" th:text="${site.address()}">Address</p><p class="mb-1" th:text="${site.phone()}">Phone</p>
+                <p class="mb-1"><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}">email</a></p><p class="text-muted mb-0" th:text="${site.hours()}">Hours</p></div></div></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

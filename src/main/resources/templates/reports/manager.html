@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Department report', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Department report</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('reports')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Department report</h1>
+            <p>Only your own department is included.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{/manager/reports}" method="get" aria-label="Choose dates">
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-3"><label class="form-label" for="from">From</label><input type="date" class="form-control" id="from" name="from" th:value="${from}"></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="to">To</label><input type="date" class="form-control" id="to" name="to" th:value="${to}"></div>
+            <div class="col-12 col-md-6 d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary">Update</button>
+                <a class="btn btn-outline-primary" th:href="@{${'/manager/reports/export/attendance?from=' + from + '&amp;to=' + to}}"><i class="bi bi-download me-1" aria-hidden="true"></i>Attendance CSV</a></div>
+        </div>
+    </form>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-people', 'Active staff', ${report.activeStaff()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-check2-circle', 'On-time check-ins', ${report.attendancePresent()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-alarm', 'Late check-ins', ${report.attendanceLate()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-airplane', 'Approved leave days', ${report.leaveDays()})}"></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-4"><div th:replace="~{fragments/ui :: chart('mTaskChart', 'doughnut', 'Tasks by status', ${report.tasksByStatus()})}"></div></div>
+        <div class="col-lg-4"><div th:replace="~{fragments/ui :: chart('mSvcChart', 'doughnut', 'Service requests by status', ${report.serviceRequestsByStatus()})}"></div></div>
+        <div class="col-lg-4"><div th:replace="~{fragments/ui :: chart('mAttChart', 'bar', 'Check-ins per day', ${report.attendanceByDay()})}"></div></div>
+    </div>
+    <p class="mt-3 text-muted">Overdue tasks right now: <strong th:text="${report.overdueTasks()}">0</strong>. Department: <span th:text="${report.departmentName()}">-</span>.</p>
+</div>
+</body>
+</html>

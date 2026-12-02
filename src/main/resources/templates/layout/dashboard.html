@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  Dashboard layout (sidebar + top bar) used by every role.
+  Use from a page like this:
+
+  <html xmlns:th="http://www.thymeleaf.org"
+        th:replace="~{layout/dashboard :: layout('Page title', ~{::#page-nav}, ~{::#page-content})}">
+  <body>
+    <ul id="page-nav" class="app-nav__list"> ... role navigation ... </ul>
+    <div id="page-content"> ... page content ... </div>
+  </body>
+  </html>
+
+  Optional model attributes: displayName, roleLabel, userInitials (supplied by the auth phase).
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, nav, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title th:text="${title} + ' | ' + ${resortName ?: 'Smart Resort'}">Dashboard</title>
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
+</head>
+<body class="app">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="Sidebar">
+        <div class="app-sidebar__head">
+            <a th:replace="~{fragments/brand :: brand('/', 'light')}"></a>
+        </div>
+
+        <nav class="app-nav" aria-label="Primary">
+            <th:block th:replace="${nav}"></th:block>
+        </nav>
+
+        <div class="app-sidebar__foot">
+            <span class="avatar" aria-hidden="true" th:text="${userInitials ?: 'SR'}">SR</span>
+            <div class="min-w-0">
+                <p class="app-sidebar__user mb-0 text-truncate" th:text="${displayName ?: 'Preview user'}">Preview user</p>
+                <p class="app-sidebar__role mb-0 text-truncate" th:text="${roleLabel ?: 'Foundation preview'}">Foundation preview</p>
+            </div>
+            <form th:action="@{/logout}" method="post" class="ms-auto" sec:authorize="isAuthenticated()">
+                <button type="submit" class="icon-btn icon-btn--on-dark" aria-label="Sign out" title="Sign out">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <button type="button" class="icon-btn d-lg-none" id="sidebarToggle"
+                    aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <p class="app-topbar__title" th:text="${title}">Dashboard</p>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a class="icon-btn position-relative" th:href="@{/notifications}" aria-label="Notifications" title="Notifications"
+                   sec:authorize="isAuthenticated()">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <span class="bell-count" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                          th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
+                </a>
+            </div>
+        </header>
+
+        <main id="main" class="app-content">
+            <th:block th:replace="${content}"></th:block>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/feedback :: flash}"></div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

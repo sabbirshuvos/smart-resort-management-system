@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('Guest reviews', ~{::main})}">
+<head>
+    <title>Guest reviews</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <section class="page-banner"><div class="container"><h1>Guest reviews</h1>
+        <p th:if="${average != null}"><span class="rating-stars" th:text="${@ui.stars(T(java.lang.Math).round(average))}">★★★★★</span>
+            <span th:text="${#numbers.formatDecimal(average, 1, 1)}">4.8</span> / 5 from <span th:text="${count}">12</span> review(s)</p>
+        <p th:if="${average == null}">No reviews yet. Be the first after your stay.</p></div></section>
+    <div class="container pb-5">
+        <div class="row g-4" th:if="${reviews.hasContent()}">
+            <div class="col-md-6 col-lg-4" th:each="r : ${reviews.content}">
+                <article class="review-card">
+                    <p class="rating-stars mb-1" th:text="${@ui.stars(r.rating())}">★★★★★</p>
+                    <h2 class="h6" th:text="${r.title()}">Title</h2><p th:text="${r.comment()}">Comment</p>
+                    <p class="small text-muted mb-1"><span th:text="${r.guestName()}">Guest</span> &middot; <span th:text="${r.roomType()}">Deluxe</span> &middot; <span th:text="${@ui.date(r.createdAt().toLocalDate())}">Date</span></p>
+                    <p class="small mb-0" th:if="${r.adminReply()}"><strong>Reply from the resort:</strong> <span th:text="${r.adminReply()}">Reply</span></p>
+                </article>
+            </div>
+        </div>
+        <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+    </div>
+</main>
+</body>
+</html>

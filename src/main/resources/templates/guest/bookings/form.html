@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Book a room', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Book a room</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('bookings')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Book a room</h1>
+            <p>Check your dates and send a booking request.</p>
+        </div>
+        
+    </div>
+
+    <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head"><h2>Your stay</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/guest/bookings}" th:object="${form}" method="post" novalidate>
+                        <input type="hidden" th:field="*{roomId}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="checkIn">Check-in</label>
+                                <input type="date" class="form-control" id="checkIn" th:field="*{checkIn}" th:min="${today}" th:errorclass="is-invalid" required>
+                                <div class="invalid-feedback" th:errors="*{checkIn}">Choose a date.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="checkOut">Check-out</label>
+                                <input type="date" class="form-control" id="checkOut" th:field="*{checkOut}" th:min="${today}" th:errorclass="is-invalid" required>
+                                <div class="invalid-feedback" th:errors="*{checkOut}">Choose a date.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="guests">Guests (this room sleeps up to <span th:text="${room.maxGuests()}">2</span>)</label>
+                                <input type="number" class="form-control" id="guests" th:field="*{guests}" min="1" th:max="${room.maxGuests()}" th:errorclass="is-invalid" required>
+                                <div class="invalid-feedback" th:errors="*{guests}">Enter the number of guests.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="specialRequests">Special requests (optional)</label>
+                                <textarea class="form-control" id="specialRequests" th:field="*{specialRequests}" rows="3" maxlength="500" th:errorclass="is-invalid"></textarea>
+                                <div class="invalid-feedback" th:errors="*{specialRequests}">Too long.</div>
+                            </div>
+                        </div>
+                        <p class="form-text mt-3">Your request is reviewed by our team. You only pay once it is confirmed and an invoice is issued.</p>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-gold">Send booking request</button>
+                            <a class="btn btn-outline-primary" th:href="@{/rooms/{id}(id=${room.id()})}">Back to room</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel">
+                <div class="panel__head"><h2>Room <span th:text="${room.roomNumber()}">301</span> &middot; <span th:text="${room.categoryName()}">Deluxe</span></h2></div>
+                <div class="panel__body">
+                    <p class="mb-2"><span th:text="${@ui.money(room.pricePerNight())}">0</span> per night</p>
+                    <div th:if="${nights != null}">
+                        <div class="alert alert-danger" role="status" th:if="${!available}">This room is not available for those dates. Please choose other dates.</div>
+                        <div class="alert alert-success" role="status" th:if="${available}">Available for <span th:text="${nights}">2</span> night(s).</div>
+                        <dl class="kv" th:if="${estimate != null}">
+                            <dt>Rooms</dt><dd th:text="${@ui.money(estimate.subtotal())}">0</dd>
+                            <dt>Service charge</dt><dd th:text="${@ui.money(estimate.serviceCharge())}">0</dd>
+                            <dt>Tax</dt><dd th:text="${@ui.money(estimate.tax())}">0</dd>
+                            <dt class="fw-semibold">Estimated total</dt><dd class="fw-semibold" th:text="${@ui.money(estimate.total())}">0</dd>
+                        </dl>
+                        <p class="form-text">The final invoice is issued when the booking is confirmed.</p>
+                    </div>
+                    <p class="text-muted" th:if="${nights == null}">Choose your dates and save the form to see availability. The estimate appears after you submit.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

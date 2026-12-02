@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Sidebar menu for every role. 'active' is a key such as 'dashboard', 'bookings', 'tasks'.
+  Links depend on ${currentRole} (ADMIN, MANAGER, EMPLOYEE, GUEST).
+-->
+<th:block th:fragment="menu(active)">
+    <li class="app-nav__heading" th:text="${roleLabel ?: 'Menu'}">Menu</li>
+    <li>
+        <a class="app-nav__link" th:href="@{${dashboardPath ?: '/dashboard'}}" th:classappend="${active == 'dashboard'} ? 'active'">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+    </li>
+
+    <!-- ADMIN -->
+    <th:block th:if="${currentRole == 'ADMIN'}">
+        <li class="app-nav__heading">Guests &amp; money</li>
+        <li><a class="app-nav__link" th:href="@{/admin/bookings}" th:classappend="${active == 'bookings'} ? 'active'"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Bookings</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/billing}" th:classappend="${active == 'billing'} ? 'active'"><i class="bi bi-receipt" aria-hidden="true"></i><span>Billing</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/rooms}" th:classappend="${active == 'rooms'} ? 'active'"><i class="bi bi-building" aria-hidden="true"></i><span>Rooms</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/services}" th:classappend="${active == 'catalogue'} ? 'active'"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>Resort services</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/service-requests}" th:classappend="${active == 'requests'} ? 'active'"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>Service requests</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/complaints}" th:classappend="${active == 'complaints'} ? 'active'"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Complaints</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'active'"><i class="bi bi-star" aria-hidden="true"></i><span>Reviews</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/messages}" th:classappend="${active == 'messages'} ? 'active'"><i class="bi bi-envelope" aria-hidden="true"></i><span>Contact messages</span></a></li>
+        <li class="app-nav__heading">Team</li>
+        <li><a class="app-nav__link" th:href="@{/admin/employees}" th:classappend="${active == 'employees'} ? 'active'"><i class="bi bi-people" aria-hidden="true"></i><span>Employees</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/departments}" th:classappend="${active == 'departments'} ? 'active'"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Departments</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/shifts}" th:classappend="${active == 'shifts'} ? 'active'"><i class="bi bi-calendar-week" aria-hidden="true"></i><span>Shifts</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/attendance}" th:classappend="${active == 'attendance'} ? 'active'"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Attendance</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/leave}" th:classappend="${active == 'leave'} ? 'active'"><i class="bi bi-airplane" aria-hidden="true"></i><span>Leave</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/tasks}" th:classappend="${active == 'tasks'} ? 'active'"><i class="bi bi-check2-square" aria-hidden="true"></i><span>Tasks</span></a></li>
+        <li class="app-nav__heading">Insight</li>
+        <li><a class="app-nav__link" th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Reports</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/announcements}" th:classappend="${active == 'announcements'} ? 'active'"><i class="bi bi-megaphone" aria-hidden="true"></i><span>Announcements</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/admin/audit-logs}" th:classappend="${active == 'audit'} ? 'active'"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Audit log</span></a></li>
+    </th:block>
+
+    <!-- MANAGER -->
+    <th:block th:if="${currentRole == 'MANAGER'}">
+        <li class="app-nav__heading">My department</li>
+        <li><a class="app-nav__link" th:href="@{/manager/employees}" th:classappend="${active == 'employees'} ? 'active'"><i class="bi bi-people" aria-hidden="true"></i><span>Team</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/shifts}" th:classappend="${active == 'shifts'} ? 'active'"><i class="bi bi-calendar-week" aria-hidden="true"></i><span>Shifts</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/attendance}" th:classappend="${active == 'attendance'} ? 'active'"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Attendance</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/leave}" th:classappend="${active == 'leave'} ? 'active'"><i class="bi bi-airplane" aria-hidden="true"></i><span>Leave requests</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/tasks}" th:classappend="${active == 'tasks'} ? 'active'"><i class="bi bi-check2-square" aria-hidden="true"></i><span>Tasks</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/service-requests}" th:classappend="${active == 'requests'} ? 'active'"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>Service requests</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/complaints}" th:classappend="${active == 'complaints'} ? 'active'"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Complaints</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/reports}" th:classappend="${active == 'reports'} ? 'active'"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Reports</span></a></li>
+        <li class="app-nav__heading">My work</li>
+        <li><a class="app-nav__link" th:href="@{/manager/my-schedule}" th:classappend="${active == 'my-schedule'} ? 'active'"><i class="bi bi-calendar3" aria-hidden="true"></i><span>My schedule</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/my-attendance}" th:classappend="${active == 'my-attendance'} ? 'active'"><i class="bi bi-alarm" aria-hidden="true"></i><span>My attendance</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/manager/my-leave}" th:classappend="${active == 'my-leave'} ? 'active'"><i class="bi bi-airplane-engines" aria-hidden="true"></i><span>My leave</span></a></li>
+    </th:block>
+
+    <!-- EMPLOYEE -->
+    <th:block th:if="${currentRole == 'EMPLOYEE'}">
+        <li class="app-nav__heading">My work</li>
+        <li><a class="app-nav__link" th:href="@{/employee/tasks}" th:classappend="${active == 'tasks'} ? 'active'"><i class="bi bi-check2-square" aria-hidden="true"></i><span>My tasks</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/employee/service-requests}" th:classappend="${active == 'requests'} ? 'active'"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>Service requests</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/employee/schedule}" th:classappend="${active == 'my-schedule'} ? 'active'"><i class="bi bi-calendar3" aria-hidden="true"></i><span>My schedule</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/employee/attendance}" th:classappend="${active == 'my-attendance'} ? 'active'"><i class="bi bi-alarm" aria-hidden="true"></i><span>Attendance</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/employee/leave}" th:classappend="${active == 'my-leave'} ? 'active'"><i class="bi bi-airplane-engines" aria-hidden="true"></i><span>Leave</span></a></li>
+    </th:block>
+
+    <!-- GUEST -->
+    <th:block th:if="${currentRole == 'GUEST'}">
+        <li class="app-nav__heading">My stay</li>
+        <li><a class="app-nav__link" th:href="@{/guest/bookings}" th:classappend="${active == 'bookings'} ? 'active'"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>My bookings</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/guest/invoices}" th:classappend="${active == 'invoices'} ? 'active'"><i class="bi bi-receipt" aria-hidden="true"></i><span>Invoices</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/guest/services}" th:classappend="${active == 'services'} ? 'active'"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>Resort services</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/guest/reviews}" th:classappend="${active == 'reviews'} ? 'active'"><i class="bi bi-star" aria-hidden="true"></i><span>My reviews</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/guest/complaints}" th:classappend="${active == 'complaints'} ? 'active'"><i class="bi bi-chat-left-text" aria-hidden="true"></i><span>Complaints</span></a></li>
+        <li><a class="app-nav__link" th:href="@{/rooms}"><i class="bi bi-search" aria-hidden="true"></i><span>Browse rooms</span></a></li>
+    </th:block>
+
+    <li class="app-nav__heading">Account</li>
+    <li><a class="app-nav__link" th:href="@{/notifications}" th:classappend="${active == 'notifications'} ? 'active'"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span>
+        <span class="nav-count" th:if="${unreadNotifications != null and unreadNotifications > 0}" th:text="${unreadNotifications}">3</span></a></li>
+    <li th:if="${currentRole != 'ADMIN'}"><a class="app-nav__link" th:href="@{/account/profile}" th:classappend="${active == 'profile'} ? 'active'"><i class="bi bi-person" aria-hidden="true"></i><span>My profile</span></a></li>
+    <li><a class="app-nav__link" th:href="@{/account/password}" th:classappend="${active == 'password'} ? 'active'"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Change password</span></a></li>
+</th:block>
+
+</body>
+</html>

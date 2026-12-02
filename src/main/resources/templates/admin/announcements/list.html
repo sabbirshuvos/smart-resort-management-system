@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Announcements', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Announcements</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('announcements')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Announcements</h1>
+            <p>Shown on dashboards. New announcements also notify the audience.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/announcements/new}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New announcement</a>
+    </div>
+
+    <section class="panel">
+        <div class="table-responsive" th:if="${!announcements.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Title</th><th scope="col">Audience</th><th scope="col">Expires</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="a : ${announcements}">
+                    <td><span class="fw-semibold" th:text="${a.title}">Title</span><br><span class="text-muted small" th:text="${a.body}"></span></td>
+                    <td th:text="${a.audience.label}">Everyone</td><td th:text="${a.expiresOn != null ? @ui.date(a.expiresOn) : 'Never'}">Never</td>
+                    <td><span class="srms-badge" th:classappend="${a.active} ? 'srms-badge--success' : 'srms-badge--neutral'" th:text="${a.active} ? 'Published' : 'Hidden'">Published</span></td>
+                    <td class="text-end"><div class="d-inline-flex gap-1">
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/announcements/{id}/edit(id=${a.id})}">Edit</a>
+                        <form th:if="${a.active}" th:action="@{/admin/announcements/{id}/hide(id=${a.id})}" method="post"><button type="submit" class="btn btn-outline-primary btn-sm">Hide</button></form>
+                        <form th:unless="${a.active}" th:action="@{/admin/announcements/{id}/publish(id=${a.id})}" method="post"><button type="submit" class="btn btn-primary btn-sm">Publish</button></form></div></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:if="${announcements.isEmpty()}"><div th:replace="~{fragments/ui :: empty('bi-megaphone', 'No announcements', 'Share news with guests and staff.')}"></div></th:block>
+    </section>
+</div>
+</body>
+</html>

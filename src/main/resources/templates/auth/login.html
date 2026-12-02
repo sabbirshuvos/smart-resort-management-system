@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Sign in', ~{::main})}">
+<head>
+    <title>Sign in</title>
+</head>
+<body>
+<main id="main" class="auth-page">
+    <div class="container">
+        <div class="auth-card">
+            <h1>Sign in</h1>
+            <p class="auth-card__lead">Use your email and password to continue.</p>
+
+            <div class="alert alert-danger" role="alert" th:if="${param.error}">
+                Invalid email or password.
+            </div>
+            <div class="alert alert-warning" role="alert" th:if="${param.locked}">
+                Too many failed attempts. Try again in <span th:text="${lockMinutes}">15</span> minutes.
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.booking}">
+                Sign in or create a guest account to continue with your booking.
+            </div>
+            <div class="alert alert-success" role="status" th:if="${param.logout}">
+                You have signed out.
+            </div>
+            <div class="alert alert-success" role="status" th:if="${param.registered}">
+                Your account is ready. Sign in to continue.
+            </div>
+
+            <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           autocomplete="username" required autofocus>
+                    <div class="invalid-feedback">Enter your email address.</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           autocomplete="current-password" required>
+                    <div class="invalid-feedback">Enter your password.</div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Sign in</button>
+            </form>
+
+            <p class="auth-card__footer">
+                New here? <a th:href="@{/register}">Create an account</a>
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

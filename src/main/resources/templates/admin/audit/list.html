@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Audit log', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Audit log</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('audit')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Audit log</h1>
+            <p>Who did what, and when. Passwords and card data are never logged.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{/admin/audit-logs}" method="get" aria-label="Filter audit log">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-3"><label class="form-label" for="action">Action</label>
+                <select class="form-select" id="action" name="action"><option value="">All</option><option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == action}">LOGIN_SUCCESS</option></select></div>
+            <div class="col-12 col-md-3"><label class="form-label" for="actor">Person (email)</label><input type="search" class="form-control" id="actor" name="actor" th:value="${actor}"></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="from">From</label><input type="date" class="form-control" id="from" name="from" th:value="${from}"></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="to">To</label><input type="date" class="form-control" id="to" name="to" th:value="${to}"></div>
+            <div class="col-12 col-md-2 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Filter</button><a class="btn btn-outline-primary" th:href="@{/admin/audit-logs}" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a></div>
+        </div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${logs.hasContent()}">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Item</th><th scope="col">Details</th><th scope="col">IP</th></tr></thead>
+                <tbody><tr th:each="l : ${logs.content}"><td class="text-nowrap" th:text="${@ui.dateTime(l.createdAt)}">Date</td><td th:text="${l.actorEmail ?: 'System'}">who</td>
+                    <td><code th:text="${l.action}">ACTION</code></td><td th:text="${l.entityType != null ? l.entityType + ' #' + l.entityId : '-'}">-</td>
+                    <td th:text="${l.details ?: '-'}">-</td><td th:text="${l.ipAddress ?: '-'}">-</td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${logs.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-journal-text', 'No log entries', 'Activity is recorded here as it happens.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

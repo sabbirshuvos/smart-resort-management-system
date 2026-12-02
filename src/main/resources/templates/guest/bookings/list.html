@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My bookings', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My bookings</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('bookings')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My bookings</h1>
+            <p>Your booking requests and stays.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/rooms}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Book a room</a>
+    </div>
+
+    <section class="panel">
+        <div class="table-responsive" th:if="${bookings.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Room</th><th scope="col">Stay</th><th scope="col" class="text-end">Room total</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${bookings.content}">
+                    <td class="fw-semibold" th:text="${b.reference()}">BK-2026-00001</td>
+                    <td><span th:text="${b.roomNumber()}">301</span> <span class="text-muted small" th:text="${b.categoryName()}">Deluxe</span></td>
+                    <td><span th:text="${@ui.date(b.checkIn())}">1 Jan</span> &ndash; <span th:text="${@ui.date(b.checkOut())}">3 Jan</span>
+                        <span class="text-muted small">(<span th:text="${b.nights()}">2</span> nights)</span></td>
+                    <td class="text-end" th:text="${@ui.money(b.roomTotal())}">0</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${b.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/bookings/{id}(id=${b.id()})}">Details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:unless="${bookings.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-calendar-check', 'No bookings yet', 'Find a room and send your first booking request.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

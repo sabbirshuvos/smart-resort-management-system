@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Access denied', ~{::main})}">
+<head>
+    <title>Access denied</title>
+</head>
+<body>
+<main id="main" class="error-page">
+    <div class="container">
+        <p class="error-page__code">403</p>
+        <h1>You don't have access to this page</h1>
+        <p class="error-page__text">Your account doesn't have permission to open it. Go back to your own dashboard.</p>
+        <a class="btn btn-primary" th:href="@{/dashboard}">Go to my dashboard</a>
+    </div>
+</main>
+</body>
+</html>

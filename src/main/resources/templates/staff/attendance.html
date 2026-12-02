@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Attendance', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Attendance</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('attendance')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Attendance</h1>
+            <p>Check-in and check-out records.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{${base + '/attendance'}}" method="get" aria-label="Choose dates">
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-3"><label class="form-label" for="from">From</label><input type="date" class="form-control" id="from" name="from" th:value="${range.from()}"></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="to">To</label><input type="date" class="form-control" id="to" name="to" th:value="${range.to()}"></div>
+            <div class="col-12 col-md-6 d-flex gap-2"><button type="submit" class="btn btn-primary">Show</button>
+                <a class="btn btn-outline-primary" th:href="@{${base + '/reports/export/attendance?from=' + range.from() + '&amp;to=' + range.to()}}"><i class="bi bi-download me-1" aria-hidden="true"></i>Export CSV</a></div>
+        </div>
+    </form>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-clipboard-check', 'Records', ${records.size()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-alarm', 'Late arrivals', ${lateCount})}"></div></div>
+    </div>
+    <section class="panel">
+        <div class="table-responsive" th:if="${!records.isEmpty()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Date</th><th scope="col">Employee</th><th scope="col">Department</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Worked</th><th scope="col">Status</th></tr></thead>
+                <tbody><tr th:each="r : ${records}"><td th:text="${@ui.date(r.date())}">Date</td>
+                    <td><span th:text="${r.employeeName()}">Name</span> <span class="text-muted small" th:text="${r.employeeCode()}">EMP</span></td><td th:text="${r.departmentName() ?: '-'}">Dept</td>
+                    <td th:text="${r.checkIn() != null ? @ui.time(r.checkIn().toLocalTime()) : '-'}">-</td><td th:text="${r.checkOut() != null ? @ui.time(r.checkOut().toLocalTime()) : '-'}">-</td>
+                    <td th:text="${r.workedLabel()}">-</td><td><span th:replace="~{fragments/ui :: badge(${r.status()})}"></span></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:if="${records.isEmpty()}"><div th:replace="~{fragments/ui :: empty('bi-clock-history', 'No attendance records', 'Nothing was recorded for these dates.')}"></div></th:block>
+    </section>
+</div>
+</body>
+</html>

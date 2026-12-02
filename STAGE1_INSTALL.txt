@@ -1,0 +1,3 @@
+SRMS Stage 1 (Phases 4 and 5): new and modified files only.
+Copy these files over your existing project folder (same relative paths). See the chat message for the exact CMD commands.
+Do NOT edit V1, V2 or any existing migration. New migration: V3__rooms.sql.

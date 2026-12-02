@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Team member', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Team member</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('employees')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Team member</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/manager/employees}">My team</a>
+    </div>
+
+    <section class="panel" style="max-width: 44rem;">
+        <div class="panel__head"><h2 th:text="${employee.fullName()}">Name</h2></div>
+        <div class="panel__body">
+            <dl class="kv">
+                <dt>Employee ID</dt><dd th:text="${employee.code()}">EMP</dd>
+                <dt>Email</dt><dd th:text="${employee.email()}">mail</dd>
+                <dt>Job title</dt><dd th:text="${employee.jobTitle() ?: '-'}">-</dd>
+                <dt>Phone</dt><dd th:text="${employee.phone() ?: '-'}">-</dd>
+                <dt>Emergency contact</dt><dd th:text="${employee.emergencyContact() ?: '-'}">-</dd>
+                <dt>Hire date</dt><dd th:text="${@ui.date(employee.hireDate())}">Date</dd>
+            </dl>
+            <a class="btn btn-primary btn-sm mt-3" th:href="@{/manager/tasks/new(employeeId=${employee.id()})}">Assign task</a>
+        </div>
+    </section>
+</div>
+</body>
+</html>

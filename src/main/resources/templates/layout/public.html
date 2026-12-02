@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+  Public layout. Use from a page like this:
+
+  <html xmlns:th="http://www.thymeleaf.org"
+        th:replace="~{layout/public :: layout('Page title', ~{::main})}">
+  <body><main id="main"> ... </main></body>
+  </html>
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse rooms, book your stay and manage it online.">
+    <title th:text="${title} + ' | ' + ${resortName ?: 'Smart Resort'}">Smart Resort</title>
+    <th:block th:replace="~{fragments/head :: assets}"></th:block>
+</head>
+<body class="site">
+<a class="skip-link" href="#main">Skip to content</a>
+<header th:replace="~{fragments/chrome :: siteHeader}"></header>
+
+<th:block th:replace="${content}"></th:block>
+
+<footer th:replace="~{fragments/chrome :: siteFooter}"></footer>
+<div th:replace="~{fragments/feedback :: flash}"></div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

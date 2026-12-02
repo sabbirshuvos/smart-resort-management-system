@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Assign task', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Assign task</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('tasks')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Assign task</h1>
+            <p>The employee is notified straight away.</p>
+        </div>
+        
+    </div>
+
+    <section class="panel" style="max-width: 44rem;">
+        <div class="panel__body">
+            <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label" for="employeeId">Assign to</label>
+                        <select class="form-select" id="employeeId" th:field="*{employeeId}" th:errorclass="is-invalid" required>
+                            <option value="">Choose an employee...</option>
+                            <option th:each="e : ${employees}" th:value="${e.id()}" th:text="${e.fullName() + ' (' + e.code() + ')' + (e.departmentName() != null ? ' - ' + e.departmentName() : '')}">Name</option></select>
+                        <div class="invalid-feedback" th:errors="*{employeeId}">Choose an employee.</div></div>
+                    <div class="col-12"><label class="form-label" for="title">Title</label>
+                        <input type="text" class="form-control" id="title" th:field="*{title}" maxlength="150" th:errorclass="is-invalid" required>
+                        <div class="invalid-feedback" th:errors="*{title}">Enter a title.</div></div>
+                    <div class="col-12"><label class="form-label" for="description">Details</label>
+                        <textarea class="form-control" id="description" th:field="*{description}" rows="4" maxlength="1000" th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{description}">Too long.</div></div>
+                    <div class="col-md-4"><label class="form-label" for="priority">Priority</label>
+                        <select class="form-select" id="priority" th:field="*{priority}" th:errorclass="is-invalid">
+                            <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${@ui.label(p)}">Normal</option></select>
+                        <div class="invalid-feedback" th:errors="*{priority}">Choose a priority.</div></div>
+                    <div class="col-md-4"><label class="form-label" for="dueDate">Due date</label>
+                        <input type="date" class="form-control" id="dueDate" th:field="*{dueDate}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{dueDate}">Invalid date.</div></div>
+                    <div class="col-md-4"><label class="form-label" for="roomId">Room (optional)</label>
+                        <select class="form-select" id="roomId" th:field="*{roomId}"><option value="">None</option>
+                            <option th:each="r : ${rooms}" th:value="${r.id()}" th:text="${r.roomNumber()}">301</option></select></div>
+                </div>
+                <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Assign task</button><a class="btn btn-outline-primary" th:href="@{${base}}">Cancel</a></div>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

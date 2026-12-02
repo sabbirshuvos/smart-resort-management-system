@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Invoice', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Invoice</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('invoices')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Invoice</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/guest/invoices}">All invoices</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${invoice.number()}">INV</h2><span th:replace="~{fragments/ui :: badge(${invoice.status()})}"></span></div>
+                <div class="panel__body">
+                    <p class="text-muted">Booking <a th:href="@{/guest/bookings/{id}(id=${invoice.bookingId()})}" th:text="${invoice.bookingReference()}">BK</a> &middot; issued <span th:text="${@ui.dateTime(invoice.issuedAt())}">Date</span></p>
+                    <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Description</th><th scope="col" class="text-end">Qty</th><th scope="col" class="text-end">Unit</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${invoice.lines()}"><td th:text="${l.description()}">Room</td><td class="text-end" th:text="${l.quantity()}">1</td>
+                            <td class="text-end" th:text="${@ui.money(l.unitPrice())}">0</td><td class="text-end" th:text="${@ui.money(l.amount())}">0</td></tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end" th:text="${@ui.money(invoice.subtotal())}">0</td></tr>
+                        <tr th:if="${invoice.discount().signum() > 0}"><td colspan="3" class="text-end">Discount <span class="text-muted small" th:if="${invoice.discountReason()}" th:text="'(' + ${invoice.discountReason()} + ')'"></span></td><td class="text-end" th:text="'- ' + ${@ui.money(invoice.discount())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Service charge (<span th:text="${invoice.servicePercent()}">5</span>%)</td><td class="text-end" th:text="${@ui.money(invoice.serviceCharge())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Tax (<span th:text="${invoice.taxPercent()}">10</span>%)</td><td class="text-end" th:text="${@ui.money(invoice.tax())}">0</td></tr>
+                        <tr class="fw-semibold"><td colspan="3" class="text-end">Total</td><td class="text-end" th:text="${@ui.money(invoice.total())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Paid</td><td class="text-end" th:text="${@ui.money(invoice.amountPaid())}">0</td></tr>
+                        <tr class="fw-semibold"><td colspan="3" class="text-end">Balance due</td><td class="text-end" th:text="${@ui.money(invoice.balance())}">0</td></tr>
+                        </tfoot>
+                    </table></div>
+                </div>
+            </section>
+            
+            <section class="panel mt-4">
+                <div class="panel__head"><h2>Payments</h2></div>
+                <div class="table-responsive" th:if="${!invoice.payments().isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Method</th><th scope="col">Reference</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                        <tbody><tr th:each="p : ${invoice.payments()}"><td th:text="${@ui.dateTime(p.paidAt())}">Date</td>
+                            <td th:text="${@ui.label(p.type())}">Payment</td><td th:text="${@ui.label(p.method())}">Cash</td>
+                            <td th:text="${p.reference() ?: '-'}">-</td><td class="text-end" th:text="${@ui.money(p.amount())}">0</td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${invoice.payments().isEmpty()}" class="panel__body text-muted">No payments yet.</div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="panel" th:if="${invoice.open() and invoice.balance().signum() > 0}">
+                <div class="panel__head"><h2>Pay (demo)</h2></div>
+                <div class="panel__body">
+                    <p class="small text-muted">This is a demonstration payment. No real card or bank is charged. Never enter real card numbers.</p>
+                    <form th:action="@{/guest/invoices/{id}/pay(id=${invoice.id()})}" th:object="${paymentForm}" method="post">
+                        <div class="mb-3"><label class="form-label" for="amount">Amount</label>
+                            <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0.01" th:max="${invoice.balance()}" th:value="${invoice.balance()}" required></div>
+                        <div class="mb-3"><label class="form-label" for="method">Method</label>
+                            <select class="form-select" id="method" name="method"><option th:each="m : ${methods}" th:value="${m.name()}" th:text="${@ui.label(m)}">Card</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="reference">Reference (optional)</label>
+                            <input type="text" class="form-control" id="reference" name="reference" maxlength="60" autocomplete="off"></div>
+                        <button type="submit" class="btn btn-gold w-100">Record payment</button>
+                    </form>
+                </div>
+            </section>
+            <p class="text-muted" th:unless="${invoice.open() and invoice.balance().signum() > 0}">Nothing to pay on this invoice.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

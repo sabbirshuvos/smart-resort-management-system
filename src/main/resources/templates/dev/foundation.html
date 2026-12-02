@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Foundation preview', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Foundation preview</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <li class="app-nav__heading">Foundation</li>
+    <li>
+        <a class="app-nav__link active" aria-current="page" th:href="@{/dev/foundation}">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span>
+        </a>
+    </li>
+    <li>
+        <a class="app-nav__link" th:href="@{/}">
+            <i class="bi bi-house-door" aria-hidden="true"></i><span>Public home</span>
+        </a>
+    </li>
+    <li class="app-nav__heading">Coming later</li>
+    <li>
+        <a class="app-nav__link" href="#" aria-disabled="true" tabindex="-1">
+            <i class="bi bi-building" aria-hidden="true"></i><span>Rooms</span>
+        </a>
+    </li>
+    <li>
+        <a class="app-nav__link" href="#" aria-disabled="true" tabindex="-1">
+            <i class="bi bi-calendar-check" aria-hidden="true"></i><span>Bookings</span>
+        </a>
+    </li>
+</ul>
+
+<div id="page-content">
+
+    <div class="page-header">
+        <div>
+            <h1>Foundation preview</h1>
+            <p>System status and the design kit for Phase 2. This page exists only in the dev profile.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sampleModal">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Open sample dialog
+        </button>
+    </div>
+
+    <!-- System status -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-card__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                <div>
+                    <p class="stat-card__label">Application</p>
+                    <p class="stat-card__value" th:text="${status.applicationName()}">Smart Resort</p>
+                    <p class="stat-card__meta">Profile: <span th:text="${status.activeProfiles()}">dev</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-card__icon"><i class="bi bi-database" aria-hidden="true"></i></span>
+                <div>
+                    <p class="stat-card__label">MySQL</p>
+                    <p class="stat-card__value" th:text="${status.databaseVersion() ?: 'Not connected'}">8.4.0</p>
+                    <p class="stat-card__meta">
+                        <span class="srms-badge" th:classappend="${status.databaseUp()} ? 'srms-badge--success' : 'srms-badge--danger'"
+                              th:text="${status.databaseUp()} ? 'Connected' : 'Unavailable'">Connected</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-card__icon"><i class="bi bi-layers" aria-hidden="true"></i></span>
+                <div>
+                    <p class="stat-card__label">Schema version (Flyway)</p>
+                    <p class="stat-card__value" th:text="${status.schemaVersion() ?: 'Not available'}">1</p>
+                    <p class="stat-card__meta">Latest applied migration</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-card__icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+                <div>
+                    <p class="stat-card__label">Project phase</p>
+                    <p class="stat-card__value" th:text="${status.foundationPhase() ?: 'Not available'}">2</p>
+                    <p class="stat-card__meta">Project foundation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Buttons, badges, alerts -->
+        <div class="col-12 col-xl-6">
+            <section class="panel h-100">
+                <div class="panel__head"><h2>Buttons, badges and alerts</h2></div>
+                <div class="panel__body">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" class="btn btn-primary">Save changes</button>
+                        <button type="button" class="btn btn-gold">Book now</button>
+                        <button type="button" class="btn btn-outline-primary">Cancel booking</button>
+                        <button type="button" class="btn btn-link">View details</button>
+                        <button type="button" class="btn btn-primary" disabled>Disabled</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="srms-badge srms-badge--success">Confirmed</span>
+                        <span class="srms-badge srms-badge--warning">Pending</span>
+                        <span class="srms-badge srms-badge--danger">Cancelled</span>
+                        <span class="srms-badge srms-badge--info">In progress</span>
+                        <span class="srms-badge srms-badge--neutral">Draft</span>
+                    </div>
+                    <div class="alert alert-success mb-2" role="status">Booking saved. A confirmation was sent.</div>
+                    <div class="alert alert-warning mb-2" role="status">Check-out must be after check-in.</div>
+                    <div class="alert alert-danger mb-3" role="alert">We couldn't save the room. Fix the highlighted fields and try again.</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-toast="Room saved." data-toast-type="success">Show success toast</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-toast="Could not save the room." data-toast-type="danger">Show error toast</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Form -->
+        <div class="col-12 col-xl-6">
+            <section class="panel h-100">
+                <div class="panel__head"><h2>Form and validation</h2></div>
+                <div class="panel__body">
+                    <form class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="demoName">Guest name</label>
+                                <input type="text" class="form-control" id="demoName" required>
+                                <div class="invalid-feedback">Enter the guest's full name.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="demoGuests">Guests</label>
+                                <select class="form-select" id="demoGuests" required>
+                                    <option value="">Choose</option>
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                    <option>4</option>
+                                </select>
+                                <div class="invalid-feedback">Choose the number of guests.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="demoIn">Check-in</label>
+                                <input type="date" class="form-control" id="demoIn" required>
+                                <div class="invalid-feedback">Pick a check-in date.</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="demoOut">Check-out</label>
+                                <input type="date" class="form-control" id="demoOut" required>
+                                <div class="invalid-feedback">Pick a check-out date.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="demoNote">Notes</label>
+                                <textarea class="form-control" id="demoNote" rows="2"></textarea>
+                                <div class="form-text">Optional. Visible to reception only.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Check availability</button>
+                            <button type="reset" class="btn btn-outline-primary">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Table -->
+        <div class="col-12 col-xl-8">
+            <section class="panel">
+                <div class="panel__head">
+                    <h2>Table</h2>
+                    <span class="text-muted small">Sample data</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th scope="col">Reference</th>
+                            <th scope="col">Room</th>
+                            <th scope="col">Stay</th>
+                            <th scope="col" class="text-end">Total</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>SR-000001</td><td>Deluxe 305</td><td>12 Dec to 14 Dec</td>
+                            <td class="text-end">480.00</td>
+                            <td><span class="srms-badge srms-badge--success">Confirmed</span></td>
+                        </tr>
+                        <tr>
+                            <td>SR-000002</td><td>Family Suite 410</td><td>15 Dec to 19 Dec</td>
+                            <td class="text-end">1,120.00</td>
+                            <td><span class="srms-badge srms-badge--warning">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>SR-000003</td><td>Standard 102</td><td>20 Dec to 21 Dec</td>
+                            <td class="text-end">95.00</td>
+                            <td><span class="srms-badge srms-badge--danger">Cancelled</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Empty + loading -->
+        <div class="col-12 col-xl-4">
+            <section class="panel mb-4">
+                <div class="panel__head"><h2>Empty state</h2></div>
+                <div class="empty-state">
+                    <span class="empty-state__icon"><i class="bi bi-calendar2-x" aria-hidden="true"></i></span>
+                    <h3 class="empty-state__title">No bookings yet</h3>
+                    <p class="empty-state__text">Bookings appear here once a guest reserves a room.</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm">Add a booking</button>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel__head"><h2>Loading state</h2></div>
+                <div class="panel__body" aria-busy="true">
+                    <div class="skeleton mb-2" style="height: 1.1rem; width: 60%;"></div>
+                    <div class="skeleton mb-2" style="height: 1.1rem;"></div>
+                    <div class="skeleton" style="height: 1.1rem; width: 80%;"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="sampleModal" tabindex="-1" aria-labelledby="sampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="sampleModalLabel">Cancel this booking?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Cancelling frees the room for other guests. This can't be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Keep booking</button>
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cancel booking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

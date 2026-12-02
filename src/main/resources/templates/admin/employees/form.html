@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout(${existing == null ? 'Add employee' : 'Edit employee'}, ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Employee</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('employees')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Employee</h1>
+            <p>Employee IDs are created automatically.</p>
+        </div>
+        
+    </div>
+
+    <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+    <section class="panel" style="max-width: 46rem;">
+        <div class="panel__body">
+            <form th:action="${existing == null} ? @{/admin/employees} : @{/admin/employees/{id}(id=${existing.id()})}" th:object="${form}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-12"><label class="form-label" for="fullName">Full name</label>
+                                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" th:errorclass="is-invalid" maxlength="100" required>
+                                <div class="invalid-feedback" th:errors="*{fullName}">Invalid.</div></div>
+                    <th:block th:if="${existing == null}">
+                        <div class="col-md-6"><label class="form-label" for="email">Email (sign-in)</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}" th:errorclass="is-invalid" maxlength="190" autocomplete="off" required>
+                                <div class="invalid-feedback" th:errors="*{email}">Invalid.</div></div>
+                        <div class="col-md-6"><label class="form-label" for="role">Role</label>
+                            <select class="form-select" id="role" th:field="*{role}" th:errorclass="is-invalid">
+                                <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${@ui.label(r)}">Employee</option></select></div>
+                        <div class="col-12"><label class="form-label" for="password">Temporary password</label>
+                                <input type="password" class="form-control" id="password" th:field="*{password}" th:errorclass="is-invalid" autocomplete="new-password" required>
+                                <div class="invalid-feedback" th:errors="*{password}">Invalid.</div><div class="form-text">At least 8 characters with a letter and a number. The employee must change it at first sign-in.</div></div>
+                    </th:block>
+                    <div class="col-md-6"><label class="form-label" for="departmentId">Department</label>
+                        <select class="form-select" id="departmentId" th:field="*{departmentId}" th:errorclass="is-invalid">
+                            <option value="">No department</option>
+                            <option th:each="d : ${departments}" th:value="${d.id()}" th:text="${d.name()}">Front Office</option></select>
+                        <div class="invalid-feedback" th:errors="*{departmentId}">Invalid.</div></div>
+                    <div class="col-md-6"><label class="form-label" for="jobTitle">Job title</label>
+                                <input type="text" class="form-control" id="jobTitle" th:field="*{jobTitle}" th:errorclass="is-invalid" maxlength="100">
+                                <div class="invalid-feedback" th:errors="*{jobTitle}">Invalid.</div></div>
+                    <div class="col-md-6"><label class="form-label" for="phone">Phone</label>
+                                <input type="text" class="form-control" id="phone" th:field="*{phone}" th:errorclass="is-invalid" maxlength="30">
+                                <div class="invalid-feedback" th:errors="*{phone}">Invalid.</div></div>
+                    <div class="col-md-6"><label class="form-label" for="emergencyContact">Emergency contact</label>
+                                <input type="text" class="form-control" id="emergencyContact" th:field="*{emergencyContact}" th:errorclass="is-invalid" maxlength="120">
+                                <div class="invalid-feedback" th:errors="*{emergencyContact}">Invalid.</div></div>
+                    <div class="col-md-6"><label class="form-label" for="hireDate">Hire date</label>
+                                <input type="date" class="form-control" id="hireDate" th:field="*{hireDate}" th:errorclass="is-invalid" >
+                                <div class="invalid-feedback" th:errors="*{hireDate}">Invalid.</div></div>
+                </div>
+                <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Save</button>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/employees}">Cancel</a></div>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

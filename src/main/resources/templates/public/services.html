@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('Resort services', ~{::main})}">
+<head>
+    <title>Resort services</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <section class="page-banner"><div class="container"><h1>Resort services</h1><p>Request these during your stay from your guest account.</p></div></section>
+    <div class="container pb-5">
+        <div class="row g-4" th:if="${!items.isEmpty()}">
+            <div class="col-md-6 col-lg-4" th:each="s : ${items}">
+                <article class="review-card"><p class="text-muted small mb-1" th:text="${s.category().label}">Laundry</p>
+                    <h2 class="h5" th:text="${s.name()}">Service</h2><p th:text="${s.description()}">Description</p>
+                    <p class="fw-semibold mb-0" th:text="${s.price().signum() == 0 ? 'Included' : @ui.money(s.price())}">Included</p></article>
+            </div>
+        </div>
+        <p class="text-muted" th:if="${items.isEmpty()}">Our service list is being updated. Please check back soon.</p>
+        <div class="mt-4"><a class="btn btn-gold" th:href="@{/guest/services}" sec:authorize="hasRole('GUEST')">Request a service</a>
+            <a class="btn btn-gold" th:href="@{/login}" sec:authorize="isAnonymous()">Sign in to request</a></div>
+    </div>
+</main>
+</body>
+</html>

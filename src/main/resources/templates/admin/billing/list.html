@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Billing', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Billing</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('billing')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Billing</h1>
+            <p>Invoices, discounts, charges and payments.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/billing/settings}"><i class="bi bi-percent me-1" aria-hidden="true"></i>Tax &amp; service charge</a>
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{/admin/billing}" method="get" aria-label="Filter invoices">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5"><label class="form-label" for="q">Search</label>
+                <input type="search" class="form-control" id="q" name="q" th:value="${q}" placeholder="Invoice, booking or guest"></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status"><option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${status == s}">Issued</option></select></div>
+            <div class="col-6 col-md-4 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                <a class="btn btn-outline-primary" th:href="@{/admin/billing}" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a></div>
+        </div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${invoices.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Invoice</th><th scope="col">Guest</th><th scope="col">Booking</th><th scope="col">Issued</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">Balance</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="i : ${invoices.content}">
+                    <td class="fw-semibold" th:text="${i.number()}">INV</td><td th:text="${i.guestName()}">Guest</td><td th:text="${i.bookingReference()}">BK</td>
+                    <td th:text="${@ui.date(i.issuedAt().toLocalDate())}">Date</td>
+                    <td class="text-end" th:text="${@ui.money(i.total())}">0</td><td class="text-end" th:text="${@ui.money(i.balance())}">0</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${i.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/admin/billing/{id}(id=${i.id()})}">Open</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${invoices.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-receipt', 'No invoices found', 'Invoices appear when bookings are confirmed.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

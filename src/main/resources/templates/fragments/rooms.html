@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Room image, or a tinted placeholder when the room has no photo. tone: 0-3 -->
+<div th:fragment="media(imageUrl, tone, label)" class="room-media">
+    <img th:if="${imageUrl}" th:src="@{${imageUrl}}" th:alt="${label}" loading="lazy">
+    <div th:unless="${imageUrl}" class="room-media__placeholder" th:classappend="'tone-' + ${tone}" role="img"
+         th:attr="aria-label=${label + ' (no photo yet)'}">
+        <i class="bi bi-image" aria-hidden="true"></i>
+    </div>
+</div>
+
+<!-- Room card. room: RoomCardView -->
+<article th:fragment="card(room)" class="room-card-lg">
+    <a th:href="@{/rooms/{id}(id=${room.id()})}" class="room-card-lg__link" tabindex="-1" aria-hidden="true">
+        <div th:replace="~{fragments/rooms :: media(${room.imageUrl()}, ${room.categoryTone()}, ${room.categoryName() + ' ' + room.roomNumber()})}"></div>
+    </a>
+    <div class="room-card-lg__body">
+        <p class="room-card-lg__category" th:text="${room.categoryName()}">Deluxe Room</p>
+        <h3 class="room-card-lg__title">
+            <a th:href="@{/rooms/{id}(id=${room.id()})}" th:text="'Room ' + ${room.roomNumber()}">Room 301</a>
+        </h3>
+        <p class="room-card-lg__desc" th:if="${room.shortDescription()}" th:text="${room.shortDescription()}">Description</p>
+        <ul class="room-card-lg__meta">
+            <li><i class="bi bi-people" aria-hidden="true"></i> Up to <span th:text="${room.maxGuests()}">2</span> guests</li>
+            <li th:each="name, st : ${room.facilityNames()}" th:if="${st.index < 2}">
+                <i class="bi bi-check2" aria-hidden="true"></i> <span th:text="${name}">Free Wi-Fi</span>
+            </li>
+        </ul>
+        <div class="room-card-lg__foot">
+            <p class="room-price">
+                <span class="room-price__amount"
+                      th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(room.pricePerNight(), 1, 'COMMA', 2, 'POINT')}">4,500.00</span>
+                <span class="room-price__unit">per night</span>
+            </p>
+            <p class="room-price__total" th:if="${room.estimatedTotal()}">
+                <span th:text="${room.nights()}">2</span> night<span th:if="${room.nights() != 1}">s</span>:
+                <strong th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(room.estimatedTotal(), 1, 'COMMA', 2, 'POINT')}">9,000.00</strong>
+            </p>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/rooms/{id}(id=${room.id()})}">View details</a>
+        </div>
+    </div>
+</article>
+
+<!-- Pagination. nav: PageNav -->
+<nav th:fragment="pagination(nav)" th:if="${nav.totalPages() > 1}" aria-label="Pages">
+    <ul class="pagination justify-content-center flex-wrap">
+        <li class="page-item" th:classappend="${nav.prevUrl() == null} ? 'disabled'">
+            <a class="page-link" th:href="${nav.prevUrl() != null} ? @{${nav.prevUrl()}} : '#'" aria-label="Previous page">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="link : ${nav.links()}" th:classappend="${link.current()} ? 'active'">
+            <a class="page-link" th:href="@{${link.url()}}" th:text="${link.label()}"
+               th:attr="aria-current=${link.current()} ? 'page'">1</a>
+        </li>
+        <li class="page-item" th:classappend="${nav.nextUrl() == null} ? 'disabled'">
+            <a class="page-link" th:href="${nav.nextUrl() != null} ? @{${nav.nextUrl()}} : '#'" aria-label="Next page">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+
+</body>
+</html>

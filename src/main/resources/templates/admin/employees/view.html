@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Employee', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Employee</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('employees')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Employee</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/employees}">All employees</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${employee.fullName()}">Name</h2>
+                    <span class="srms-badge" th:classappend="${employee.enabled()} ? 'srms-badge--success' : 'srms-badge--neutral'" th:text="${employee.enabled()} ? 'Active' : 'Disabled'">Active</span></div>
+                <div class="panel__body">
+                    <dl class="kv">
+                        <dt>Employee ID</dt><dd th:text="${employee.code()}">EMP</dd>
+                        <dt>Email</dt><dd th:text="${employee.email()}">mail</dd>
+                        <dt>Role</dt><dd th:text="${@ui.label(employee.role())}">Employee</dd>
+                        <dt>Department</dt><dd th:text="${employee.departmentName() ?: '-'}">-</dd>
+                        <dt>Job title</dt><dd th:text="${employee.jobTitle() ?: '-'}">-</dd>
+                        <dt>Phone</dt><dd th:text="${employee.phone() ?: '-'}">-</dd>
+                        <dt>Emergency contact</dt><dd th:text="${employee.emergencyContact() ?: '-'}">-</dd>
+                        <dt>Hire date</dt><dd th:text="${@ui.date(employee.hireDate())}">Date</dd>
+                        <dt>Last sign-in</dt><dd th:text="${employee.lastLoginAt() != null ? @ui.dateTime(employee.lastLoginAt()) : 'Never'}">Never</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel mb-4"><div class="panel__head"><h2>Actions</h2></div>
+                <div class="panel__body d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/employees/{id}/edit(id=${employee.id()})}">Edit</a>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/tasks/new(employeeId=${employee.id()})}">Assign task</a>
+                    <form th:if="${employee.enabled()}" th:action="@{/admin/employees/{id}/disable(id=${employee.id()})}" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Disable account</button></form>
+                    <form th:unless="${employee.enabled()}" th:action="@{/admin/employees/{id}/enable(id=${employee.id()})}" method="post"><button type="submit" class="btn btn-primary btn-sm">Enable account</button></form>
+                </div></section>
+            <section class="panel"><div class="panel__head"><h2>Reset password</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/employees/{id}/reset-password(id=${employee.id()})}" method="post">
+                        <label class="form-label" for="temporaryPassword">Temporary password</label>
+                        <input type="password" class="form-control mb-2" id="temporaryPassword" name="temporaryPassword" autocomplete="new-password" minlength="8" required>
+                        <div class="form-text mb-3">Share it securely. The employee must change it at next sign-in.</div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Set temporary password</button>
+                    </form>
+                </div></section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

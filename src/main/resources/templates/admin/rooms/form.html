@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout(${roomId == null ? 'Add room' : 'Edit room'}, ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Room</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('rooms')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1 th:text="${roomId == null ? 'Add room' : 'Edit room'}">Add room</h1>
+            <p>Rooms marked Active appear on the website and can be booked.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/rooms}">Back to rooms</a>
+    </div>
+
+    <form th:action="${roomId == null} ? @{/admin/rooms} : @{/admin/rooms/{id}(id=${roomId})}"
+          th:object="${roomForm}" method="post" enctype="multipart/form-data" novalidate>
+        <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-xl-7">
+                <section class="panel">
+                    <div class="panel__head"><h2>Details</h2></div>
+                    <div class="panel__body">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="roomNumber">Room number</label>
+                                <input type="text" class="form-control" id="roomNumber" th:field="*{roomNumber}"
+                                       th:errorclass="is-invalid" maxlength="20" required>
+                                <div class="invalid-feedback" th:errors="*{roomNumber}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="categoryId">Category</label>
+                                <select class="form-select" id="categoryId" th:field="*{categoryId}" th:errorclass="is-invalid" required>
+                                    <option value="">Choose a category</option>
+                                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Deluxe Room</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{categoryId}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="pricePerNight">Price per night</label>
+                                <input type="number" class="form-control" id="pricePerNight" th:field="*{pricePerNight}"
+                                       th:errorclass="is-invalid" min="1" step="0.01" required>
+                                <div class="invalid-feedback" th:errors="*{pricePerNight}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="maxGuests">Max guests</label>
+                                <input type="number" class="form-control" id="maxGuests" th:field="*{maxGuests}"
+                                       th:errorclass="is-invalid" min="1" max="12" required>
+                                <div class="invalid-feedback" th:errors="*{maxGuests}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label" for="status">Status</label>
+                                <select class="form-select" id="status" th:field="*{status}" th:errorclass="is-invalid" required>
+                                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}">Active</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{status}">Error</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="description">Description</label>
+                                <textarea class="form-control" id="description" th:field="*{description}"
+                                          th:errorclass="is-invalid" rows="5" maxlength="2000"></textarea>
+                                <div class="invalid-feedback" th:errors="*{description}">Error</div>
+                                <div class="form-text">Shown on the room page. Up to 2000 characters.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-5">
+                <section class="panel mb-4">
+                    <div class="panel__head"><h2>Facilities</h2></div>
+                    <div class="panel__body">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6" th:each="f : ${facilities}">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" th:field="*{facilityIds}"
+                                           th:value="${f.id}">
+                                    <label class="form-check-label" th:for="${#ids.prev('facilityIds')}">
+                                        <i class="bi me-1" th:classappend="${f.icon}" aria-hidden="true"></i><span th:text="${f.name}">Free Wi-Fi</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel__head"><h2>Add images</h2></div>
+                    <div class="panel__body">
+                        <label class="form-label" for="images">Photos (JPG, PNG or WebP)</label>
+                        <input type="file" class="form-control" id="images" name="images" multiple
+                               accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text">Up to 6 images per room, 5 MB each. The first image becomes the main photo.</div>
+                        <div id="imageError" class="text-danger small mt-1" role="alert"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" th:text="${roomId == null ? 'Add room' : 'Save changes'}">Save</button>
+            <a class="btn btn-outline-primary" th:href="@{/admin/rooms}">Cancel</a>
+        </div>
+    </form>
+
+    <!-- Existing images (edit only). Kept outside the main form because forms can't be nested. -->
+    <section class="panel mt-4" th:if="${roomId != null}">
+        <div class="panel__head"><h2>Current images</h2></div>
+        <div class="panel__body">
+            <p class="text-muted mb-0" th:if="${images == null or images.isEmpty()}">No images yet.</p>
+            <div class="image-manager" th:if="${images != null and !images.isEmpty()}">
+                <figure class="image-manager__item" th:each="img : ${images}">
+                    <img th:src="@{${img.url()}}" alt="Room image">
+                    <figcaption>
+                        <span class="srms-badge srms-badge--success" th:if="${img.primary()}">Main photo</span>
+                        <div class="d-flex gap-1 mt-2">
+                            <form th:unless="${img.primary()}" th:action="@{/admin/rooms/{rid}/images/{iid}/primary(rid=${roomId}, iid=${img.id()})}" method="post">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Make main</button>
+                            </form>
+                            <form th:action="@{/admin/rooms/{rid}/images/{iid}/delete(rid=${roomId}, iid=${img.id()})}" method="post">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Resort services', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Resort services</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('services')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Resort services</h1>
+            <p>Request housekeeping, laundry, food and more during your stay.</p>
+        </div>
+        
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel mb-4">
+                <div class="panel__head"><h2>Our services</h2></div>
+                <div class="table-responsive" th:if="${!catalogue.isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Service</th><th scope="col">Category</th><th scope="col" class="text-end">Price</th></tr></thead>
+                        <tbody><tr th:each="s : ${catalogue}"><td><span class="fw-semibold" th:text="${s.name()}">Name</span><br><span class="text-muted small" th:text="${s.description()}"></span></td>
+                            <td th:text="${s.category().label}">Laundry</td><td class="text-end" th:text="${s.price().signum() == 0 ? 'Free' : @ui.money(s.price())}">0</td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${catalogue.isEmpty()}" class="panel__body text-muted">No services are available right now.</div>
+            </section>
+            <section class="panel">
+                <div class="panel__head"><h2>My requests</h2></div>
+                <div class="table-responsive" th:if="${!myRequests.isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Reference</th><th scope="col">Service</th><th scope="col">Room</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                        <tbody><tr th:each="r : ${myRequests}"><td th:text="${r.reference()}">SRQ</td><td><span th:text="${r.itemName()}">Name</span> &times; <span th:text="${r.quantity()}">1</span></td>
+                            <td th:text="${r.roomNumber()}">301</td><td><span th:replace="~{fragments/ui :: badge(${r.status()})}"></span></td>
+                            <td class="text-end"><form th:if="${r.status().name() == 'REQUESTED'}" th:action="@{/guest/services/{id}/cancel(id=${r.id()})}" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button></form></td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${myRequests.isEmpty()}" class="panel__body text-muted">You haven't requested anything yet.</div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel">
+                <div class="panel__head"><h2>Request a service</h2></div>
+                <div class="panel__body">
+                    <p class="text-muted" th:if="${stays.isEmpty()}">Services can be requested while you are checked in. Once the front desk checks you in, this form is available.</p>
+                    <form th:unless="${stays.isEmpty()}" th:action="@{/guest/services}" th:object="${form}" method="post" novalidate>
+                        <div class="mb-3"><label class="form-label" for="bookingId">Stay</label>
+                            <select class="form-select" id="bookingId" th:field="*{bookingId}" th:errorclass="is-invalid" required>
+                                <option th:each="b : ${stays}" th:value="${b.id()}" th:text="${'Room ' + b.roomNumber() + ' (' + b.reference() + ')'}">Room</option></select>
+                            <div class="invalid-feedback" th:errors="*{bookingId}">Choose your stay.</div></div>
+                        <div class="mb-3"><label class="form-label" for="serviceItemId">Service</label>
+                            <select class="form-select" id="serviceItemId" th:field="*{serviceItemId}" th:errorclass="is-invalid" required>
+                                <option value="">Choose...</option>
+                                <option th:each="s : ${catalogue}" th:value="${s.id()}" th:text="${s.name() + (s.price().signum() > 0 ? ' - ' + @ui.money(s.price()) : '')}">Service</option></select>
+                            <div class="invalid-feedback" th:errors="*{serviceItemId}">Choose a service.</div></div>
+                        <div class="mb-3"><label class="form-label" for="quantity">Quantity</label>
+                            <input type="number" class="form-control" id="quantity" th:field="*{quantity}" min="1" max="20" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{quantity}">Invalid.</div></div>
+                        <div class="mb-3"><label class="form-label" for="notes">Notes (optional)</label>
+                            <textarea class="form-control" id="notes" th:field="*{notes}" rows="2" maxlength="300"></textarea></div>
+                        <button type="submit" class="btn btn-gold w-100">Send request</button>
+                        <p class="form-text mt-2">Paid services are added to your invoice when completed.</p>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

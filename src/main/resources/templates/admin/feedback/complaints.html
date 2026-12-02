@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Complaints', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Complaints</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('complaints')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Complaints</h1>
+            <p>Review, assign and answer guest complaints.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{${base}}" method="get" aria-label="Filter complaints">
+        <div class="row g-3 align-items-end"><div class="col-8 col-md-4"><label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status"><option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${status == s}">Open</option></select></div>
+            <div class="col-4 col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div></div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${complaints.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Guest</th><th scope="col">Subject</th><th scope="col">Category</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="c : ${complaints.content}"><td class="fw-semibold" th:text="${c.reference()}">CMP</td><td th:text="${c.guestName()}">Guest</td><td th:text="${c.subject()}">Subject</td>
+                    <td th:text="${c.category().label}">Room</td><td th:text="${c.departmentName() ?: '-'}">-</td><td><span th:replace="~{fragments/ui :: badge(${c.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/' + c.id()}}">Open</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${complaints.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-exclamation-triangle', 'No complaints', 'Complaints from guests appear here.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Service requests', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Service requests</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('requests')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Service requests</h1>
+            <p>Guest requests for your department.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{${base}}" method="get" aria-label="Filter requests">
+        <div class="row g-3 align-items-end"><div class="col-8 col-md-4"><label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status"><option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${status == s}">Requested</option></select></div>
+            <div class="col-4 col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div></div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${requests.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Service</th><th scope="col">Room / guest</th><th scope="col">Department</th><th scope="col">Assigned</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="r : ${requests.content}">
+                    <td class="fw-semibold" th:text="${r.reference()}">SRQ</td><td><span th:text="${r.itemName()}">Name</span> &times; <span th:text="${r.quantity()}">1</span></td>
+                    <td><span th:text="${r.roomNumber()}">301</span> <span class="text-muted small" th:text="${r.guestName()}">Guest</span></td>
+                    <td th:text="${r.departmentName()}">Dept</td><td th:text="${r.assigneeName() ?: 'Unassigned'}">-</td><td><span th:replace="~{fragments/ui :: badge(${r.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/' + r.id()}}">Open</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${requests.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-bell', 'No service requests', 'Requests from guests appear here.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

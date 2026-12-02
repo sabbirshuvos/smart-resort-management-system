@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('Welcome', ~{::main})}">
+<head>
+    <title>Welcome</title>
+</head>
+<body>
+<main id="main">
+
+    <!-- Hero with availability search -->
+    <section class="hero">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="container">
+            <div class="hero__inner">
+                <h1 class="hero__title">A calm stay, run with care.</h1>
+                <p class="hero__lead">Browse rooms, book your dates and manage your stay from one place.</p>
+                <div class="d-flex flex-wrap gap-2" sec:authorize="isAnonymous()">
+                    <a class="btn btn-gold btn-lg" th:href="@{/rooms}">Browse rooms</a>
+                    <a class="btn btn-outline-light btn-lg" th:href="@{/login}">Sign in</a>
+                </div>
+                <div class="d-flex flex-wrap gap-2" sec:authorize="isAuthenticated()">
+                    <a class="btn btn-gold btn-lg" th:href="@{/rooms}">Browse rooms</a>
+                    <a class="btn btn-outline-light btn-lg" th:href="@{/dashboard}">My dashboard</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container search-strip-wrap">
+        <form class="search-strip" th:action="@{/rooms}" method="get" aria-label="Find a room">
+            <div class="search-strip__field">
+                <label for="homeCheckIn" class="form-label">Check-in</label>
+                <input type="date" class="form-control" id="homeCheckIn" name="checkIn" th:min="${today}" data-checkin>
+            </div>
+            <div class="search-strip__field">
+                <label for="homeCheckOut" class="form-label">Check-out</label>
+                <input type="date" class="form-control" id="homeCheckOut" name="checkOut" th:min="${today}" data-checkout>
+            </div>
+            <div class="search-strip__field">
+                <label for="homeGuests" class="form-label">Guests</label>
+                <select class="form-select" id="homeGuests" name="guests">
+                    <option value="">Any</option>
+                    <option th:each="n : ${#numbers.sequence(1, 6)}" th:value="${n}" th:text="${n}">2</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary search-strip__btn">
+                <i class="bi bi-search me-1" aria-hidden="true"></i>Search rooms
+            </button>
+        </form>
+    </div>
+
+    <!-- Categories -->
+    <section class="band" id="categories">
+        <div class="container">
+            <h2 class="band__title">Rooms for every kind of stay</h2>
+            <p class="band__lead">From a quiet night away to a week with the whole family.</p>
+            <div class="row g-4">
+                <div class="col-12 col-sm-6 col-lg-3" th:each="c : ${home.categories()}">
+                    <a class="category-tile" th:href="@{/rooms(categoryId=${c.id()})}">
+                        <span class="category-tile__icon" th:classappend="'tone-' + ${c.tone()}">
+                            <i class="bi bi-door-open" aria-hidden="true"></i>
+                        </span>
+                        <h3 class="category-tile__name" th:text="${c.name()}">Deluxe Room</h3>
+                        <p class="category-tile__desc" th:text="${c.description()}">Description</p>
+                        <p class="category-tile__meta" th:if="${c.roomCount() > 0}">
+                            <span th:text="${c.roomCount()}">3</span> room<span th:if="${c.roomCount() != 1}">s</span>
+                            from <strong th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(c.fromPrice(), 1, 'COMMA', 0, 'POINT')}">4,500</strong>
+                        </p>
+                        <p class="category-tile__meta" th:unless="${c.roomCount() > 0}">No rooms available right now</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured rooms -->
+    <section class="band band--tint" id="featured">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+                <div>
+                    <h2 class="band__title mb-1">Featured rooms</h2>
+                    <p class="band__lead mb-0">A few of our rooms, ready to book.</p>
+                </div>
+                <a class="btn btn-outline-primary" th:href="@{/rooms}">See all rooms</a>
+            </div>
+
+            <div class="row g-4" th:if="${!home.featuredRooms().isEmpty()}">
+                <div class="col-12 col-md-6 col-lg-4" th:each="room : ${home.featuredRooms()}">
+                    <div th:replace="~{fragments/rooms :: card(${room})}"></div>
+                </div>
+            </div>
+            <div class="empty-state panel" th:if="${home.featuredRooms().isEmpty()}">
+                <span class="empty-state__icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+                <h3 class="empty-state__title">Rooms are coming soon</h3>
+                <p class="empty-state__text">New rooms will appear here as soon as they are published.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities -->
+    <section class="band" id="facilities" th:if="${!home.facilities().isEmpty()}">
+        <div class="container">
+            <h2 class="band__title">Facilities and services</h2>
+            <p class="band__lead">What you can expect during your stay.</p>
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-3" th:each="f : ${home.facilities()}">
+                    <div class="facility-item">
+                        <i class="bi" th:classappend="${f.icon()}" aria-hidden="true"></i>
+                        <span th:text="${f.name()}">Free Wi-Fi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="band band--tint" id="gallery" th:if="${!home.galleryImages().isEmpty()}">
+        <div class="container">
+            <h2 class="band__title">Gallery</h2>
+            <p class="band__lead">A look at our rooms.</p>
+            <div class="gallery-grid">
+                <figure class="gallery-grid__item" th:each="url : ${home.galleryImages()}">
+                    <img th:src="@{${url}}" alt="Photo of a resort room" loading="lazy">
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="band" id="contact">
+        <div class="container">
+            <h2 class="band__title">Contact us</h2>
+            <p class="band__lead">Questions before you book? Reach the front desk.</p>
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="contact-item">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                        <div><h3>Address</h3><p th:text="${site.address()}">Address</p></div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="contact-item">
+                        <i class="bi bi-telephone" aria-hidden="true"></i>
+                        <div><h3>Phone</h3><p th:text="${site.phone()}">Phone</p><p class="text-muted" th:text="${site.hours()}">Hours</p></div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="contact-item">
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                        <div><h3>Email</h3><p><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}">email</a></p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

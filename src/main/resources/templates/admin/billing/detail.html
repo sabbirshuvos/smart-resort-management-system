@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Invoice', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Invoice</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('billing')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Invoice</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/billing}">All invoices</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${invoice.number()}">INV</h2><span th:replace="~{fragments/ui :: badge(${invoice.status()})}"></span></div>
+                <div class="panel__body">
+                    <p class="text-muted">Guest <strong th:text="${invoice.guestName()}">Guest</strong> (<span th:text="${invoice.guestEmail()}">mail</span>) &middot;
+                        booking <a th:href="@{/admin/bookings/{id}(id=${invoice.bookingId()})}" th:text="${invoice.bookingReference()}">BK</a> &middot; issued <span th:text="${@ui.dateTime(invoice.issuedAt())}">Date</span></p>
+                    <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Description</th><th scope="col" class="text-end">Qty</th><th scope="col" class="text-end">Unit</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${invoice.lines()}"><td th:text="${l.description()}">Room</td><td class="text-end" th:text="${l.quantity()}">1</td>
+                            <td class="text-end" th:text="${@ui.money(l.unitPrice())}">0</td><td class="text-end" th:text="${@ui.money(l.amount())}">0</td></tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end" th:text="${@ui.money(invoice.subtotal())}">0</td></tr>
+                        <tr th:if="${invoice.discount().signum() > 0}"><td colspan="3" class="text-end">Discount <span class="text-muted small" th:if="${invoice.discountReason()}" th:text="'(' + ${invoice.discountReason()} + ')'"></span></td><td class="text-end" th:text="'- ' + ${@ui.money(invoice.discount())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Service charge (<span th:text="${invoice.servicePercent()}">5</span>%)</td><td class="text-end" th:text="${@ui.money(invoice.serviceCharge())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Tax (<span th:text="${invoice.taxPercent()}">10</span>%)</td><td class="text-end" th:text="${@ui.money(invoice.tax())}">0</td></tr>
+                        <tr class="fw-semibold"><td colspan="3" class="text-end">Total</td><td class="text-end" th:text="${@ui.money(invoice.total())}">0</td></tr>
+                        <tr><td colspan="3" class="text-end">Paid</td><td class="text-end" th:text="${@ui.money(invoice.amountPaid())}">0</td></tr>
+                        <tr class="fw-semibold"><td colspan="3" class="text-end">Balance due</td><td class="text-end" th:text="${@ui.money(invoice.balance())}">0</td></tr>
+                        </tfoot>
+                    </table></div>
+                </div>
+            </section>
+            
+            <section class="panel mt-4">
+                <div class="panel__head"><h2>Payments</h2></div>
+                <div class="table-responsive" th:if="${!invoice.payments().isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Method</th><th scope="col">Reference</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                        <tbody><tr th:each="p : ${invoice.payments()}"><td th:text="${@ui.dateTime(p.paidAt())}">Date</td>
+                            <td th:text="${@ui.label(p.type())}">Payment</td><td th:text="${@ui.label(p.method())}">Cash</td>
+                            <td th:text="${p.reference() ?: '-'}">-</td><td class="text-end" th:text="${@ui.money(p.amount())}">0</td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${invoice.payments().isEmpty()}" class="panel__body text-muted">No payments yet.</div>
+            </section>
+        </div>
+        <div class="col-lg-4" th:if="${invoice.open()}">
+            <section class="panel mb-4" th:if="${invoice.balance().signum() > 0}">
+                <div class="panel__head"><h2>Record payment</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/billing/{id}/payments(id=${invoice.id()})}" method="post">
+                        <div class="mb-3"><label class="form-label" for="pay-amount">Amount</label>
+                            <input type="number" class="form-control" id="pay-amount" name="amount" step="0.01" min="0.01" th:max="${invoice.balance()}" th:value="${invoice.balance()}" required></div>
+                        <div class="mb-3"><label class="form-label" for="pay-method">Method</label>
+                            <select class="form-select" id="pay-method" name="method"><option th:each="m : ${methods}" th:value="${m.name()}" th:text="${@ui.label(m)}">Cash</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="pay-ref">Reference</label>
+                            <input type="text" class="form-control" id="pay-ref" name="reference" maxlength="60" autocomplete="off"></div>
+                        <div class="mb-3"><label class="form-label" for="pay-note">Note</label>
+                            <input type="text" class="form-control" id="pay-note" name="note" maxlength="200" autocomplete="off"></div>
+                        <p class="form-text">Never enter real card numbers. Payments here are a demo workflow.</p>
+                        <button type="submit" class="btn btn-primary w-100">Record payment</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel mb-4">
+                <div class="panel__head"><h2>Discount</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/billing/{id}/discount(id=${invoice.id()})}" method="post">
+                        <div class="mb-3"><label class="form-label" for="disc-amount">Discount amount</label>
+                            <input type="number" class="form-control" id="disc-amount" name="amount" step="0.01" min="0" required></div>
+                        <div class="mb-3"><label class="form-label" for="disc-reason">Reason</label>
+                            <input type="text" class="form-control" id="disc-reason" name="reason" maxlength="150" required></div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Apply discount</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel__head"><h2>Add charge</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/billing/{id}/charges(id=${invoice.id()})}" method="post">
+                        <div class="mb-3"><label class="form-label" for="ch-desc">Description</label>
+                            <input type="text" class="form-control" id="ch-desc" name="description" maxlength="150" required></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4"><label class="form-label" for="ch-qty">Qty</label><input type="number" class="form-control" id="ch-qty" name="quantity" value="1" min="1" max="100" required></div>
+                            <div class="col-8"><label class="form-label" for="ch-price">Unit price</label><input type="number" class="form-control" id="ch-price" name="unitPrice" step="0.01" min="0.01" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Add charge</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

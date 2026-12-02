@@ -1,0 +1,71 @@
+
+# Common settings shared by every profile.
+# Profile-specific settings (datasource, caching) live in application-dev.yml and application-prod.yml.
+# Secrets are never stored here: they come from environment variables or a local, git-ignored .env file.
+
+spring:
+  application:
+    name: smart-resort
+  config:
+    # Optional local .env file (KEY=value lines). Ignored when the file does not exist.
+    import: optional:file:.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  thymeleaf:
+    mode: HTML
+    encoding: UTF-8
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+# Business settings bound to com.srms.config.AppProperties
+srms:
+  resort-name: Smart Resort
+  billing:
+    tax-percent: 10.00
+    service-charge-percent: 5.00
+  booking:
+    free-cancellation-hours: 24
+    enabled: true
+  storage:
+    upload-dir: ${UPLOAD_DIR:./uploads}
+  site:
+    currency-symbol: "\u09F3"
+    address: "Your resort address, City, Country"
+    phone: "+000 0000 000000"
+    email: "info@example.com"
+    hours: "Front desk open 24 hours"
+  demo-data:
+    enabled: ${SRMS_DEMO_DATA:false}
+  security:
+    max-failed-attempts: 5
+    lock-minutes: 15
+    admin:
+      email: ${SRMS_ADMIN_EMAIL:}
+      password: ${SRMS_ADMIN_PASSWORD:}
+      full-name: ${SRMS_ADMIN_NAME:Administrator}

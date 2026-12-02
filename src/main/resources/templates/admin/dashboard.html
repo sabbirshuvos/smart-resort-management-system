@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Admin dashboard', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Admin dashboard</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('dashboard')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Admin dashboard</h1>
+            <p>Live figures from bookings, billing, staff and guests.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/bookings(status=PENDING)}">Review pending bookings</a>
+    </div>
+
+    <div th:replace="~{fragments/ui :: announcements(${announcements})}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-hourglass-split', 'Bookings awaiting approval', ${pendingBookings})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-box-arrow-in-right', 'Arrivals today', ${arrivals.size()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-box-arrow-right', 'Departures today', ${departures.size()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-door-open', 'Guests in house', ${checkedInBookings})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-cash-coin', 'Revenue this month', ${@ui.money(report.revenue())})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-receipt', 'Outstanding balance', ${@ui.money(report.outstanding())})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-pie-chart', 'Occupancy this month', ${report.occupancyPercent() + '%'})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-building', 'Bookable rooms', ${roomStats.active()})}"></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-people', 'Active staff', ${staffCount})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-check2-square', 'Open tasks', ${openTasks})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-exclamation-circle', 'Overdue tasks', ${report.overdueTasks()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-airplane', 'Leave requests pending', ${pendingLeave})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-bell', 'Open service requests', ${openServiceRequests})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-exclamation-triangle', 'Open complaints', ${openComplaints})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-envelope', 'New contact messages', ${unhandledMessages})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-star', 'Average rating', ${report.averageRating() != null ? #numbers.formatDecimal(report.averageRating(), 1, 1) : '-'})}"></div></div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7"><div th:replace="~{fragments/ui :: chart('dashRevenue', 'bar', 'Revenue by month', ${report.revenueByMonth()})}"></div></div>
+        <div class="col-lg-5"><div th:replace="~{fragments/ui :: chart('dashBookings', 'doughnut', 'Bookings by status', ${report.bookingsByStatus()})}"></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <section class="panel h-100">
+                <div class="panel__head"><h2>Arrivals today</h2></div>
+                <ul class="list-group list-group-flush" th:if="${!arrivals.isEmpty()}">
+                    <li class="list-group-item d-flex justify-content-between" th:each="b : ${arrivals}">
+                        <span><strong th:text="${b.guestName()}">Guest</strong> &middot; room <span th:text="${b.roomNumber()}">301</span></span>
+                        <a th:href="@{/admin/bookings/{id}(id=${b.id()})}" th:text="${b.reference()}">BK</a>
+                    </li>
+                </ul>
+                <div class="panel__body text-muted" th:if="${arrivals.isEmpty()}">No confirmed arrivals today.</div>
+            </section>
+        </div>
+
+        <div class="col-lg-6">
+            <section class="panel h-100">
+                <div class="panel__head"><h2>Departures today</h2></div>
+                <ul class="list-group list-group-flush" th:if="${!departures.isEmpty()}">
+                    <li class="list-group-item d-flex justify-content-between" th:each="b : ${departures}">
+                        <span><strong th:text="${b.guestName()}">Guest</strong> &middot; room <span th:text="${b.roomNumber()}">301</span></span>
+                        <a th:href="@{/admin/bookings/{id}(id=${b.id()})}" th:text="${b.reference()}">BK</a>
+                    </li>
+                </ul>
+                <div class="panel__body text-muted" th:if="${departures.isEmpty()}">No departures today.</div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

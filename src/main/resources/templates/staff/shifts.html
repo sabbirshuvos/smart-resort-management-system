@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Shifts', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Shifts</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('shifts')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Shifts</h1>
+            <p>Weekly schedule. Approved leave removes shifts automatically.</p>
+        </div>
+        
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="btn-group" role="group" aria-label="Change week">
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/shifts' + '?from=' + prevFrom + '&amp;to=' + prevTo}}"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/shifts'}}">This week</a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/shifts' + '?from=' + nextFrom + '&amp;to=' + nextTo}}">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <strong><span th:text="${@ui.date(range.from())}">1 Jan</span> &ndash; <span th:text="${@ui.date(range.to())}">7 Jan</span></strong>
+    </div>
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="week-grid">
+                <div class="week-day" th:each="d : ${days}" th:classappend="${d == #temporals.createToday()} ? 'week-day--today'">
+                    <p class="week-day__title mb-2" th:text="${#temporals.format(d, 'EEE d MMM')}">Mon 1 Jan</p>
+                    <div th:each="s : ${byDate.get(d)}" class="shift-chip" th:classappend="${s.status().name() == 'CANCELLED'} ? 'shift-chip--cancelled'">
+                        <strong th:text="${s.employeeName()}">Name</strong><br>
+                        <span th:text="${@ui.time(s.start()) + ' - ' + @ui.time(s.end())}">08:00 - 16:00</span>
+                        <span class="text-muted" th:text="${s.label()}">Morning</span>
+                        <form th:if="${s.status().name() == 'SCHEDULED'}" th:action="@{${base + '/shifts/' + s.id() + '/cancel'}}" method="post" class="mt-1">
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Cancel</button></form>
+                    </div>
+                    <p class="text-muted small mb-0" th:if="${byDate.get(d) == null}">No shifts</p>
+                </div>
+            </div>
+            <section class="panel mt-4" th:if="${!leaves.isEmpty()}">
+                <div class="panel__head"><h2>On approved leave</h2></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="l : ${leaves}"><strong th:text="${l.employeeName()}">Name</strong>
+                        <span class="text-muted" th:text="${@ui.label(l.type()) + ', ' + @ui.date(l.start()) + ' - ' + @ui.date(l.end())}">Annual</span></li>
+                </ul>
+            </section>
+        </div>
+        <div class="col-xl-4">
+            <section class="panel">
+                <div class="panel__head"><h2>Schedule a shift</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{${base + '/shifts'}}" th:object="${form}" method="post">
+                        <div class="mb-3"><label class="form-label" for="employeeId">Employee</label>
+                            <select class="form-select" id="employeeId" th:field="*{employeeId}" required>
+                                <option value="">Choose...</option>
+                                <option th:each="e : ${employees}" th:value="${e.id()}" th:text="${e.fullName() + ' (' + e.code() + ')'}">Name</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="shiftDate">Date</label><input type="date" class="form-control" id="shiftDate" th:field="*{shiftDate}" required></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><label class="form-label" for="startTime">Start</label><input type="time" class="form-control" id="startTime" th:field="*{startTime}" required></div>
+                            <div class="col-6"><label class="form-label" for="endTime">End</label><input type="time" class="form-control" id="endTime" th:field="*{endTime}" required></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" for="label">Label</label><input type="text" class="form-control" id="label" th:field="*{label}" maxlength="30"></div>
+                        <div class="mb-3"><label class="form-label" for="notes">Notes</label><input type="text" class="form-control" id="notes" th:field="*{notes}" maxlength="200"></div>
+                        <button type="submit" class="btn btn-primary w-100">Schedule shift</button>
+                        <p class="form-text mt-2">Employees on approved leave can't be scheduled, and overlapping shifts are refused.</p>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

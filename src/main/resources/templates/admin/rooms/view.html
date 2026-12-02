@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Room details', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Room details</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('rooms')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1 th:text="'Room ' + ${room.roomNumber()}">Room 301</h1>
+            <p>
+                <span th:text="${room.categoryName()}">Deluxe Room</span> &middot;
+                <span class="srms-badge"
+                      th:classappend="${room.status().name() == 'ACTIVE'} ? 'srms-badge--success' : (${room.status().name() == 'MAINTENANCE'} ? 'srms-badge--warning' : 'srms-badge--neutral')"
+                      th:text="${room.status().label}">Active</span>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/admin/rooms}">Back to rooms</a>
+            <a class="btn btn-outline-primary" th:if="${room.status().name() == 'ACTIVE'}" th:href="@{/rooms/{id}(id=${room.id()})}">View on website</a>
+            <a class="btn btn-primary" th:href="@{/admin/rooms/{id}/edit(id=${room.id()})}">Edit</a>
+            <form th:if="${room.status().name() != 'INACTIVE'}" th:action="@{/admin/rooms/{id}/deactivate(id=${room.id()})}" method="post">
+                <button type="submit" class="btn btn-outline-primary">Deactivate</button>
+            </form>
+            <form th:if="${room.status().name() == 'INACTIVE'}" th:action="@{/admin/rooms/{id}/activate(id=${room.id()})}" method="post">
+                <button type="submit" class="btn btn-primary">Activate</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-7">
+            <section class="panel">
+                <div class="panel__head"><h2>Images</h2></div>
+                <div class="panel__body">
+                    <div class="image-manager" th:if="${!room.images().isEmpty()}">
+                        <figure class="image-manager__item" th:each="img : ${room.images()}">
+                            <img th:src="@{${img.url()}}" alt="Room image">
+                            <figcaption><span class="srms-badge srms-badge--success" th:if="${img.primary()}">Main photo</span></figcaption>
+                        </figure>
+                    </div>
+                    <p class="text-muted mb-0" th:if="${room.images().isEmpty()}">No images yet. Add some from the Edit page.</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-xl-5">
+            <section class="panel mb-4">
+                <div class="panel__head"><h2>Details</h2></div>
+                <div class="panel__body">
+                    <dl class="detail-list">
+                        <dt>Price per night</dt>
+                        <dd th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(room.pricePerNight(), 1, 'COMMA', 2, 'POINT')}">11,000.00</dd>
+                        <dt>Maximum guests</dt>
+                        <dd th:text="${room.maxGuests()}">3</dd>
+                        <dt>Description</dt>
+                        <dd th:text="${room.description() ?: 'No description yet.'}">Description</dd>
+                    </dl>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel__head"><h2>Facilities</h2></div>
+                <div class="panel__body">
+                    <ul class="facility-list" th:if="${!room.facilities().isEmpty()}">
+                        <li th:each="f : ${room.facilities()}">
+                            <i class="bi" th:classappend="${f.icon()}" aria-hidden="true"></i><span th:text="${f.name()}">Free Wi-Fi</span>
+                        </li>
+                    </ul>
+                    <p class="text-muted mb-0" th:if="${room.facilities().isEmpty()}">No facilities selected.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

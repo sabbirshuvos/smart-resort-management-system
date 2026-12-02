@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Rooms', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Rooms</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('rooms')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Rooms</h1>
+            <p>Add, edit and deactivate the rooms guests see on the website.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/rooms/new}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add room</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-card__icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <div><p class="stat-card__label">Total rooms</p><p class="stat-card__value" th:text="${stats.total()}">0</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-card__icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-card__label">Active</p><p class="stat-card__value" th:text="${stats.active()}">0</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-card__icon"><i class="bi bi-tools" aria-hidden="true"></i></span>
+            <div><p class="stat-card__label">Under maintenance</p><p class="stat-card__value" th:text="${stats.maintenance()}">0</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-card__icon"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+            <div><p class="stat-card__label">Inactive</p><p class="stat-card__value" th:text="${stats.inactive()}">0</p></div></div></div>
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{/admin/rooms}" method="get" aria-label="Filter rooms">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="q">Search</label>
+                <input type="search" class="form-control" id="q" name="q" th:value="${filter.q}" placeholder="Room number or category">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="categoryId">Category</label>
+                <select class="form-select" id="categoryId" name="categoryId">
+                    <option value="">All</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${filter.categoryId != null and filter.categoryId == c.id}">Deluxe</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"
+                            th:selected="${filter.status != null and filter.status == s}">Active</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="sort">Sort by</label>
+                <select class="form-select" id="sort" name="sort">
+                    <option value="" th:selected="${filter.sort == null or filter.sort == ''}">Room number</option>
+                    <option value="price_asc" th:selected="${filter.sort == 'price_asc'}">Price: low to high</option>
+                    <option value="price_desc" th:selected="${filter.sort == 'price_desc'}">Price: high to low</option>
+                    <option value="newest" th:selected="${filter.sort == 'newest'}">Newest first</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                <a class="btn btn-outline-primary" th:href="@{/admin/rooms}" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <section class="panel">
+        <div class="table-responsive" th:if="${rooms.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Room</th>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="text-end">Price / night</th>
+                    <th scope="col">Guests</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rooms.content}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="room-thumb"><div th:replace="~{fragments/rooms :: media(${r.imageUrl()}, ${r.categoryTone()}, ${'Room ' + r.roomNumber()})}"></div></div>
+                            <a class="fw-semibold" th:href="@{/admin/rooms/{id}(id=${r.id()})}" th:text="${r.roomNumber()}">301</a>
+                        </div>
+                    </td>
+                    <td th:text="${r.categoryName()}">Deluxe Room</td>
+                    <td class="text-end" th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(r.pricePerNight(), 1, 'COMMA', 2, 'POINT')}">11,000.00</td>
+                    <td th:text="${r.maxGuests()}">3</td>
+                    <td>
+                        <span class="srms-badge"
+                              th:classappend="${r.status().name() == 'ACTIVE'} ? 'srms-badge--success' : (${r.status().name() == 'MAINTENANCE'} ? 'srms-badge--warning' : 'srms-badge--neutral')"
+                              th:text="${r.status().label}">Active</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/rooms/{id}(id=${r.id()})}">View</a>
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/rooms/{id}/edit(id=${r.id()})}">Edit</a>
+                            <form th:if="${r.status().name() != 'INACTIVE'}" th:action="@{/admin/rooms/{id}/deactivate(id=${r.id()})}" method="post">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Deactivate</button>
+                            </form>
+                            <form th:if="${r.status().name() == 'INACTIVE'}" th:action="@{/admin/rooms/{id}/activate(id=${r.id()})}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:unless="${rooms.hasContent()}">
+            <span class="empty-state__icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <h2 class="empty-state__title">No rooms found</h2>
+            <p class="empty-state__text">Change the filters, or add your first room.</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/admin/rooms/new}">Add room</a>
+        </div>
+    </section>
+
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

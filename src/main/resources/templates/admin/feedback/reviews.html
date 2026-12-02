@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Reviews', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Reviews</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('reviews')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Reviews</h1>
+            <p>Moderate guest reviews and reply publicly.</p>
+        </div>
+        
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-star', 'Average rating', ${average != null ? #numbers.formatDecimal(average, 1, 1) + ' / 5' : '-'})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-chat-quote', 'Published reviews', ${count})}"></div></div>
+    </div>
+    <section class="panel">
+        <div class="panel__body">
+            <p class="text-muted" th:if="${!reviews.hasContent()}">No reviews yet.</p>
+            <article class="announcement" th:each="r : ${reviews.content}">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div><span class="rating-stars" th:text="${@ui.stars(r.rating())}">★★★★★</span> <strong th:text="${r.title()}">Title</strong></div><span th:replace="~{fragments/ui :: badge(${r.status()})}"></span>
+                </div>
+                <p class="mb-1" th:text="${r.comment()}">Comment</p>
+                <p class="small text-muted mb-2"><span th:text="${r.guestName()}">Guest</span> &middot; <span th:text="${r.roomType()}">Deluxe</span> &middot; <span th:text="${@ui.date(r.createdAt().toLocalDate())}">Date</span></p>
+                <form th:action="@{/admin/reviews/{id}/reply(id=${r.id()})}" method="post" class="d-flex gap-2 mb-2">
+                    <input type="text" class="form-control form-control-sm" name="reply" maxlength="500" th:value="${r.adminReply()}" placeholder="Public reply (optional)" aria-label="Reply">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Save reply</button></form>
+                <form th:if="${r.status().name() == 'PUBLISHED'}" th:action="@{/admin/reviews/{id}/visibility(id=${r.id()})}" method="post"><input type="hidden" name="status" value="HIDDEN"><button type="submit" class="btn btn-outline-danger btn-sm">Hide from website</button></form>
+                <form th:if="${r.status().name() == 'HIDDEN'}" th:action="@{/admin/reviews/{id}/visibility(id=${r.id()})}" method="post"><input type="hidden" name="status" value="PUBLISHED"><button type="submit" class="btn btn-primary btn-sm">Publish</button></form>
+            </article>
+        </div>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

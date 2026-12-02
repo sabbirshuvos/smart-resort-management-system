@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Resort services', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Resort services</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('catalogue')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Resort services</h1>
+            <p>The catalogue guests see and request from. Each service is fulfilled by one department.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/services/new}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add service</a>
+    </div>
+
+    <section class="panel">
+        <div class="table-responsive" th:if="${!items.isEmpty()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Service</th><th scope="col">Category</th><th scope="col">Department</th><th scope="col" class="text-end">Price</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="i : ${items}"><td class="fw-semibold" th:text="${i.name()}">Name</td><td th:text="${i.category().label}">Laundry</td><td th:text="${i.departmentName()}">Dept</td>
+                    <td class="text-end" th:text="${@ui.money(i.price())}">0</td>
+                    <td><span class="srms-badge" th:classappend="${i.active()} ? 'srms-badge--success' : 'srms-badge--neutral'" th:text="${i.active()} ? 'Active' : 'Hidden'">Active</span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/admin/services/{id}/edit(id=${i.id()})}">Edit</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:if="${items.isEmpty()}"><div th:replace="~{fragments/ui :: empty('bi-cup-hot', 'No services yet', 'Add the services guests can request.')}"></div></th:block>
+    </section>
+</div>
+</body>
+</html>

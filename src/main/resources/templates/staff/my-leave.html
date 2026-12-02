@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My leave', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My leave</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('my-leave')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My leave</h1>
+            <p>Request time off and follow your requests.</p>
+        </div>
+        
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head"><h2>My requests</h2></div>
+                <div class="table-responsive" th:if="${!requests.isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Type</th><th scope="col">Dates</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                        <tbody><tr th:each="l : ${requests}"><td th:text="${@ui.label(l.type())}">Annual</td>
+                            <td><span th:text="${@ui.date(l.start())}">1 Jan</span> &ndash; <span th:text="${@ui.date(l.end())}">3 Jan</span> <span class="text-muted small">(<span th:text="${l.days()}">3</span>d)</span>
+                                <div class="small text-muted" th:if="${l.decisionNote()}" th:text="${l.decisionNote()}"></div></td>
+                            <td><span th:replace="~{fragments/ui :: badge(${l.status()})}"></span></td>
+                            <td class="text-end"><form th:if="${l.status().name() == 'PENDING'}" th:action="@{${self + '/' + l.id() + '/cancel'}}" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button></form></td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${requests.isEmpty()}" class="panel__body text-muted">You haven't requested leave yet.</div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel">
+                <div class="panel__head"><h2>Request leave</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{${self}}" th:object="${form}" method="post">
+                        <div class="mb-3"><label class="form-label" for="leaveType">Type</label>
+                            <select class="form-select" id="leaveType" th:field="*{leaveType}"><option th:each="t : ${types}" th:value="${t.name()}" th:text="${@ui.label(t)}">Annual</option></select></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><label class="form-label" for="startDate">From</label><input type="date" class="form-control" id="startDate" th:field="*{startDate}" th:min="${today}" required></div>
+                            <div class="col-6"><label class="form-label" for="endDate">To</label><input type="date" class="form-control" id="endDate" th:field="*{endDate}" th:min="${today}" required></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label" for="reason">Reason</label><textarea class="form-control" id="reason" th:field="*{reason}" rows="3" maxlength="300"></textarea></div>
+                        <button type="submit" class="btn btn-primary w-100">Send request</button>
+                        <p class="form-text mt-2">Your manager (or an administrator for managers) will approve or decline.</p>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* Public home page (foundation placeholder) and error pages. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--srms-navy-900);
+  color: var(--srms-ivory-50);
+  padding: clamp(4rem, 10vw, 8rem) 0 clamp(4.5rem, 10vw, 8.5rem);
+}
+.hero__glow {
+  position: absolute;
+  right: -8%;
+  bottom: -35%;
+  width: min(62vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 169, 106, 0.4), rgba(201, 169, 106, 0.08) 45%, transparent 70%);
+  pointer-events: none;
+}
+/* thin gold "horizon" line along the bottom of the hero */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--srms-gold-500), transparent);
+}
+.hero__inner { position: relative; max-width: 44rem; }
+.hero__title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.5rem, 6.5vw, 4.5rem);
+  line-height: 1.06;
+  color: var(--srms-ivory-50);
+}
+.hero__lead {
+  max-width: 34rem;
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  color: rgba(250, 246, 236, 0.8);
+}
+.hero__note { margin: 1.5rem 0 0; font-size: 0.875rem; color: rgba(250, 246, 236, 0.6); }
+
+.band { padding: clamp(3rem, 7vw, 5rem) 0; }
+.band__title { font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin: 0 0 0.5rem; }
+.band__lead { max-width: 40rem; margin: 0 0 2rem; color: var(--srms-muted); }
+
+.room-card {
+  height: 100%;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-lg);
+}
+.room-card__icon { display: block; margin-bottom: 1rem; font-size: 1.6rem; color: var(--srms-gold-700); }
+.room-card__name { font-family: var(--srms-font-body); font-size: 1.1rem; font-weight: 600; margin: 0 0 0.35rem; }
+.room-card__text { margin: 0; color: var(--srms-muted); }
+
+.error-page { padding: clamp(4rem, 12vw, 8rem) 0; text-align: center; }
+.error-page__code {
+  margin: 0;
+  font-family: var(--srms-font-display);
+  font-size: clamp(4rem, 12vw, 7rem);
+  line-height: 1;
+  color: var(--srms-gold-700);
+}
+.error-page h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0.5rem 0 0.75rem; }
+.error-page__text { max-width: 30rem; margin: 0 auto 1.75rem; color: var(--srms-muted); }
+
+/* Sign in and registration pages */
+.auth-page { padding: clamp(2.5rem, 7vw, 5rem) 0; }
+.auth-card {
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: #fff;
+  border: 1px solid var(--srms-line);
+  border-radius: var(--srms-radius-lg);
+  box-shadow: var(--srms-shadow-md);
+}
+.auth-card--wide { max-width: 38rem; }
+.auth-card h1 { font-size: 1.9rem; margin: 0 0 0.35rem; }
+.auth-card__lead { margin: 0 0 1.5rem; color: var(--srms-muted); }
+.auth-card__footer { margin: 1.5rem 0 0; text-align: center; color: var(--srms-muted); font-size: 0.9375rem; }

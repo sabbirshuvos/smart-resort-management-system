@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My stay', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My stay</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('dashboard')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My stay</h1>
+            <p>Bookings, invoices and requests in one place.</p>
+        </div>
+        <a class="btn btn-gold" th:href="@{/rooms}">Book a room</a>
+    </div>
+
+    <div th:replace="~{fragments/ui :: announcements(${announcements})}"></div>
+    <div class="alert alert-warning" role="status" th:if="${outstanding.signum() > 0}">You have an outstanding balance of <strong th:text="${@ui.money(outstanding)}">0</strong>. <a th:href="@{/guest/invoices}">View invoices</a></div>
+    <div class="alert alert-info" role="status" th:if="${reviewable > 0}">Thank you for staying with us. <a th:href="@{/guest/reviews}">Tell us how it was.</a></div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-door-open', 'Current stays', ${activeStays.size()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-calendar-check', 'Upcoming bookings', ${upcoming.size()})}"></div></div>
+        <div class="col-6 col-xl-3"><div th:replace="~{fragments/ui :: stat('bi-receipt', 'Balance due', ${@ui.money(outstanding)})}"></div></div>
+    </div>
+    <section class="panel">
+        <div class="panel__head d-flex justify-content-between align-items-center"><h2>Recent bookings</h2><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/bookings}">All bookings</a></div>
+        <div class="table-responsive" th:if="${!recentBookings.isEmpty()}"><table class="table align-middle mb-0">
+            <thead><tr><th scope="col">Reference</th><th scope="col">Room</th><th scope="col">Stay</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+            <tbody><tr th:each="b : ${recentBookings}"><td th:text="${b.reference()}">BK</td><td th:text="${b.roomNumber()}">301</td>
+                <td><span th:text="${@ui.date(b.checkIn())}">1 Jan</span> &ndash; <span th:text="${@ui.date(b.checkOut())}">3 Jan</span></td><td><span th:replace="~{fragments/ui :: badge(${b.status()})}"></span></td>
+                <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/bookings/{id}(id=${b.id()})}">Details</a></td></tr></tbody></table></div>
+        <th:block th:if="${recentBookings.isEmpty()}"><div th:replace="~{fragments/ui :: empty('bi-calendar-check', 'No bookings yet', 'Browse our rooms and send your first request.')}"></div></th:block>
+    </section>
+</div>
+</body>
+</html>

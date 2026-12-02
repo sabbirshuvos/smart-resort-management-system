@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout(${editId == null ? 'New announcement' : 'Edit announcement'}, ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Announcement</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('announcements')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Announcement</h1>
+            
+        </div>
+        
+    </div>
+
+    <section class="panel" style="max-width: 44rem;">
+        <div class="panel__body">
+            <form th:action="${editId == null} ? @{/admin/announcements} : @{/admin/announcements/{id}(id=${editId})}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3"><label class="form-label" for="title">Title</label><input type="text" class="form-control" id="title" th:field="*{title}" maxlength="150" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:errors="*{title}">Invalid.</div></div>
+                <div class="mb-3"><label class="form-label" for="body">Message</label><textarea class="form-control" id="body" th:field="*{body}" rows="5" maxlength="1500" th:errorclass="is-invalid" required></textarea>
+                    <div class="invalid-feedback" th:errors="*{body}">Invalid.</div></div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><label class="form-label" for="audience">Audience</label>
+                        <select class="form-select" id="audience" th:field="*{audience}"><option th:each="a : ${audiences}" th:value="${a.name()}" th:text="${a.label}">Everyone</option></select></div>
+                    <div class="col-md-6"><label class="form-label" for="expiresOn">Hide after (optional)</label><input type="date" class="form-control" id="expiresOn" th:field="*{expiresOn}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button><a class="btn btn-outline-primary ms-2" th:href="@{/admin/announcements}">Cancel</a>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

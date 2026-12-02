@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Complaint', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Complaint</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('complaints')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Complaint</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/guest/complaints}">All complaints</a>
+    </div>
+
+    <section class="panel" style="max-width: 46rem;">
+        <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${complaint.reference() + ' - ' + complaint.subject()}">CMP</h2><span th:replace="~{fragments/ui :: badge(${complaint.status()})}"></span></div>
+        <div class="panel__body">
+                    <dl class="kv">
+                        <dt>Category</dt><dd th:text="${complaint.category().label}">Room</dd>
+                        <dt>Booking</dt><dd th:text="${complaint.bookingReference() ?: '-'}">-</dd>
+                        <dt>Handled by</dt><dd th:text="${complaint.departmentName() ?: 'Not assigned yet'}">-</dd>
+                        <dt>Sent</dt><dd th:text="${@ui.dateTime(complaint.createdAt())}">Date</dd>
+                        <dt th:if="${complaint.resolvedAt()}">Closed</dt><dd th:if="${complaint.resolvedAt()}" th:text="${@ui.dateTime(complaint.resolvedAt())}">Date</dd>
+                    </dl>
+                    <h3 class="h6 mt-3">Description</h3><p style="white-space: pre-line;" th:text="${complaint.description()}">Text</p>
+                    <div th:if="${complaint.response()}"><h3 class="h6">Response</h3><p style="white-space: pre-line;" th:text="${complaint.response()}">Reply</p></div></div>
+    </section>
+</div>
+</body>
+</html>

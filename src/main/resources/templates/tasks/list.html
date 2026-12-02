@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Tasks', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Tasks</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('tasks')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Tasks</h1>
+            <p>Assignments and their progress.</p>
+        </div>
+        <a class="btn btn-primary" th:if="${canManage}" th:href="@{${base + '/new'}}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Assign task</a>
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{${base}}" method="get" aria-label="Filter tasks">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4"><label class="form-label" for="q">Search</label><input type="search" class="form-control" id="q" name="q" th:value="${q}" placeholder="Title or employee"></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status"><option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${status == s}">Pending</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="priority">Priority</label>
+                <select class="form-select" id="priority" name="priority"><option value="">All</option>
+                    <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${@ui.label(p)}" th:selected="${priority == p}">High</option></select></div>
+            <div class="col-12 col-md-4 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                <a class="btn btn-outline-primary" th:href="@{${base}}" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a></div>
+        </div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${tasks.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Task</th><th scope="col">Assigned to</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="t : ${tasks.content}">
+                    <td><span class="fw-semibold" th:text="${t.title()}">Title</span><br><span class="text-muted small" th:if="${t.roomNumber()}" th:text="'Room ' + ${t.roomNumber()}"></span></td>
+                    <td><span th:text="${t.assigneeName()}">Name</span> <span class="text-muted small" th:text="${t.assigneeCode()}">EMP</span></td>
+                    <td><span th:replace="~{fragments/ui :: badge(${t.priority()})}"></span></td>
+                    <td><span th:text="${t.dueDate() != null ? @ui.date(t.dueDate()) : '-'}">-</span> <span class="srms-badge srms-badge--danger" th:if="${t.overdue()}">Overdue</span></td>
+                    <td><span th:replace="~{fragments/ui :: badge(${t.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{${base + '/' + t.id()}}">Open</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${tasks.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-check2-square', 'No tasks', 'Tasks assigned to you or your team appear here.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

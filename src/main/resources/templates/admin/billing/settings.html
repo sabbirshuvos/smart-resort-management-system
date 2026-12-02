@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Tax and service charge', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Tax and service charge</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('billing')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Tax and service charge</h1>
+            <p>Applied to new invoices.</p>
+        </div>
+        
+    </div>
+
+    <section class="panel" style="max-width: 34rem;">
+        <div class="panel__body">
+            <form th:action="@{/admin/billing/settings}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3"><label class="form-label" for="taxPercent">Tax (%)</label>
+                    <input type="number" class="form-control" id="taxPercent" th:field="*{taxPercent}" step="0.01" min="0" max="100" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:errors="*{taxPercent}">Invalid.</div></div>
+                <div class="mb-3"><label class="form-label" for="serviceChargePercent">Service charge (%)</label>
+                    <input type="number" class="form-control" id="serviceChargePercent" th:field="*{serviceChargePercent}" step="0.01" min="0" max="100" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:errors="*{serviceChargePercent}">Invalid.</div></div>
+                <p class="form-text">New invoices use these percentages. Existing invoices keep the percentages they were issued with.</p>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a class="btn btn-outline-primary" th:href="@{/admin/billing}">Back</a>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Booking', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Booking</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('bookings')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Booking</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/admin/bookings}">All bookings</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel mb-4">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${booking.reference()}">BK</h2><span th:replace="~{fragments/ui :: badge(${booking.status()})}"></span></div>
+                <div class="panel__body">
+                    <dl class="kv">
+                        <dt>Guest</dt><dd><span th:text="${booking.guestName()}">Guest</span> &middot; <span th:text="${booking.guestEmail()}">mail</span></dd>
+                        <dt>Phone</dt><dd th:text="${booking.guestPhone() ?: '-'}">-</dd>
+                        <dt>Room</dt><dd><a th:href="@{/admin/rooms/{id}(id=${booking.roomId()})}"><span th:text="${booking.roomNumber()}">301</span></a> &middot; <span th:text="${booking.categoryName()}">Deluxe</span></dd>
+                        <dt>Stay</dt><dd><span th:text="${@ui.date(booking.checkIn())}">1 Jan</span> &ndash; <span th:text="${@ui.date(booking.checkOut())}">3 Jan</span> (<span th:text="${booking.nights()}">2</span> nights)</dd>
+                        <dt>Guests</dt><dd th:text="${booking.guestCount()}">2</dd>
+                        <dt>Price / night</dt><dd th:text="${@ui.money(booking.pricePerNight())}">0</dd>
+                        <dt>Room total</dt><dd th:text="${@ui.money(booking.roomTotal())}">0</dd>
+                        <dt>Special requests</dt><dd th:text="${booking.specialRequests() ?: '-'}">-</dd>
+                        <dt>Decision note</dt><dd th:text="${booking.decisionNote() ?: '-'}">-</dd>
+                        <dt>Requested</dt><dd th:text="${@ui.dateTime(booking.createdAt())}">Date</dd>
+                        <dt th:if="${booking.checkedInAt()}">Checked in</dt><dd th:if="${booking.checkedInAt()}" th:text="${@ui.dateTime(booking.checkedInAt())}">Date</dd>
+                        <dt th:if="${booking.checkedOutAt()}">Checked out</dt><dd th:if="${booking.checkedOutAt()}" th:text="${@ui.dateTime(booking.checkedOutAt())}">Date</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel mb-4" th:if="${booking.status().name() == 'PENDING'}">
+                <div class="panel__head"><h2>Decision</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/bookings/{id}/approve(id=${booking.id()})}" method="post" class="mb-3">
+                        <label class="form-label" for="note">Note for the guest (optional)</label>
+                        <input type="text" class="form-control mb-2" id="note" name="note" maxlength="300">
+                        <button type="submit" class="btn btn-primary btn-sm">Approve and issue invoice</button>
+                    </form>
+                    <form th:action="@{/admin/bookings/{id}/reject(id=${booking.id()})}" method="post">
+                        <label class="form-label" for="rejectReason">Reason for rejecting</label>
+                        <input type="text" class="form-control mb-2" id="rejectReason" name="reason" maxlength="300" required>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel mb-4" th:if="${booking.status().name() == 'CONFIRMED' or booking.status().name() == 'CHECKED_IN'}">
+                <div class="panel__head"><h2>Stay</h2></div>
+                <div class="panel__body d-flex flex-wrap gap-2">
+                    <form th:if="${booking.status().name() == 'CONFIRMED'}" th:action="@{/admin/bookings/{id}/check-in(id=${booking.id()})}" method="post"><button type="submit" class="btn btn-primary btn-sm">Check in</button></form>
+                    <form th:if="${booking.status().name() == 'CHECKED_IN'}" th:action="@{/admin/bookings/{id}/check-out(id=${booking.id()})}" method="post"><button type="submit" class="btn btn-primary btn-sm">Check out</button></form>
+                </div>
+            </section>
+            <section class="panel mb-4" th:if="${booking.status().name() == 'CONFIRMED' or booking.status().name() == 'PENDING'}">
+                <div class="panel__head"><h2>Cancel</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/bookings/{id}/cancel(id=${booking.id()})}" method="post">
+                        <label class="form-label" for="cancelReason">Reason</label>
+                        <input type="text" class="form-control mb-2" id="cancelReason" name="reason" maxlength="300" required>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel booking (refunds any payment)</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel" th:if="${invoice != null}">
+                <div class="panel__head"><h2>Invoice</h2></div>
+                <div class="panel__body">
+                    <p class="mb-1"><span th:text="${invoice.number()}">INV</span> <span th:replace="~{fragments/ui :: badge(${invoice.status()})}"></span></p>
+                    <p class="mb-1">Total <strong th:text="${@ui.money(invoice.total())}">0</strong> &middot; Paid <strong th:text="${@ui.money(invoice.amountPaid())}">0</strong></p>
+                    <p class="mb-3">Balance <strong th:text="${@ui.money(invoice.balance())}">0</strong></p>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/billing/{id}(id=${invoice.id()})}">Open invoice</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

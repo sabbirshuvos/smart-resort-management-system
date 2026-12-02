@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Small reusable pieces shared by all dashboard pages -->
+
+<!-- Status badge: colour and label come from the @ui helper -->
+<span th:fragment="badge(status)" class="srms-badge" th:classappend="${@ui.badge(status)}" th:text="${@ui.label(status)}">Status</span>
+
+<!-- Statistic card -->
+<div th:fragment="stat(icon, label, value)" class="stat-card">
+    <span class="stat-card__icon"><i class="bi" th:classappend="${icon}" aria-hidden="true"></i></span>
+    <div>
+        <p class="stat-card__label" th:text="${label}">Label</p>
+        <p class="stat-card__value" th:text="${value}">0</p>
+    </div>
+</div>
+
+<!-- Empty state (no action button) -->
+<div th:fragment="empty(icon, title, text)" class="empty-state">
+    <span class="empty-state__icon"><i class="bi" th:classappend="${icon}" aria-hidden="true"></i></span>
+    <h2 class="empty-state__title" th:text="${title}">Nothing here yet</h2>
+    <p class="empty-state__text" th:text="${text}">Details.</p>
+</div>
+
+<!-- Announcements banner list -->
+<section th:fragment="announcements(items)" class="panel mb-4" th:if="${items != null and !items.isEmpty()}">
+    <div class="panel__head"><h2>Announcements</h2></div>
+    <div class="panel__body">
+        <article class="announcement" th:each="a : ${items}">
+            <h3 class="h6 mb-1" th:text="${a.title}">Title</h3>
+            <p class="mb-1" th:text="${a.body}">Body</p>
+            <p class="text-muted small mb-0" th:text="${@ui.dateTime(a.createdAt)}">Date</p>
+        </article>
+    </div>
+</section>
+
+<!-- Chart canvas initialised by /js/charts.js. type: bar, line, doughnut -->
+<div th:fragment="chart(id, type, title, data)" class="panel h-100">
+    <div class="panel__head"><h2 th:text="${title}">Chart</h2></div>
+    <div class="panel__body">
+        <div th:if="${data.empty}" class="text-muted small">No data for this period yet.</div>
+        <div th:unless="${data.empty}" class="chart-box">
+            <canvas th:id="${id}" role="img" th:attr="aria-label=${title},data-chart=${type},data-labels=${data.labelsJson()},data-values=${data.valuesJson()}"></canvas>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

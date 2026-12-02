@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Create account', ~{::main})}">
+<head>
+    <title>Create account</title>
+</head>
+<body>
+<main id="main" class="auth-page">
+    <div class="container">
+        <div class="auth-card auth-card--wide">
+            <h1>Create your account</h1>
+            <p class="auth-card__lead">Register as a guest to book rooms and manage your stays.</p>
+
+            <form th:action="@{/register}" th:object="${registrationForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="fullName">Full name</label>
+                        <input type="text" class="form-control" id="fullName" th:field="*{fullName}"
+                               th:errorclass="is-invalid" autocomplete="name" maxlength="120" required>
+                        <div class="invalid-feedback" th:errors="*{fullName}">Enter your full name.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               th:errorclass="is-invalid" autocomplete="email" maxlength="190" required>
+                        <div class="invalid-feedback" th:errors="*{email}">Enter a valid email address.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="phone">Phone</label>
+                        <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                               th:errorclass="is-invalid" autocomplete="tel" maxlength="20" required>
+                        <div class="invalid-feedback" th:errors="*{phone}">Enter a valid phone number.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" class="form-control" id="password" th:field="*{password}"
+                               th:errorclass="is-invalid" autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:errors="*{password}">Choose a stronger password.</div>
+                        <div class="form-text">8 to 72 characters, with a letter and a number.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="confirmPassword">Repeat password</label>
+                        <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}"
+                               th:errorclass="is-invalid" autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}">Passwords do not match.</div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4">Create account</button>
+            </form>
+
+            <p class="auth-card__footer">
+                Already registered? <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

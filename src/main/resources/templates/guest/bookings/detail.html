@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Booking details', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Booking details</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('bookings')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Booking details</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/guest/bookings}">All bookings</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center">
+                    <h2 th:text="${booking.reference()}">BK-2026-00001</h2><span th:replace="~{fragments/ui :: badge(${booking.status()})}"></span>
+                </div>
+                <div class="panel__body">
+                    <dl class="kv">
+                        <dt>Room</dt><dd><span th:text="${booking.roomNumber()}">301</span> &middot; <span th:text="${booking.categoryName()}">Deluxe</span></dd>
+                        <dt>Check-in</dt><dd th:text="${@ui.date(booking.checkIn())}">1 Jan</dd>
+                        <dt>Check-out</dt><dd th:text="${@ui.date(booking.checkOut())}">3 Jan</dd>
+                        <dt>Nights</dt><dd th:text="${booking.nights()}">2</dd>
+                        <dt>Guests</dt><dd th:text="${booking.guestCount()}">2</dd>
+                        <dt>Room total</dt><dd th:text="${@ui.money(booking.roomTotal())}">0</dd>
+                        <dt th:if="${booking.specialRequests()}">Special requests</dt><dd th:if="${booking.specialRequests()}" th:text="${booking.specialRequests()}">None</dd>
+                        <dt th:if="${booking.decisionNote()}">Note from the resort</dt><dd th:if="${booking.decisionNote()}" th:text="${booking.decisionNote()}">Note</dd>
+                        <dt>Requested</dt><dd th:text="${@ui.dateTime(booking.createdAt())}">Date</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel mb-4" th:if="${invoice != null}">
+                <div class="panel__head"><h2>Invoice</h2></div>
+                <div class="panel__body">
+                    <p class="mb-1"><span th:text="${invoice.number()}">INV-2026-000001</span> <span th:replace="~{fragments/ui :: badge(${invoice.status()})}"></span></p>
+                    <p class="mb-1">Total <strong th:text="${@ui.money(invoice.total())}">0</strong></p>
+                    <p class="mb-3">Balance <strong th:text="${@ui.money(invoice.balance())}">0</strong></p>
+                    <a class="btn btn-primary btn-sm" th:href="@{/guest/invoices/{id}(id=${invoice.id()})}">View invoice</a>
+                </div>
+            </section>
+            <section class="panel mb-4" th:if="${booking.status().name() == 'CHECKED_IN'}">
+                <div class="panel__head"><h2>During your stay</h2></div>
+                <div class="panel__body"><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/services}">Request a service</a></div>
+            </section>
+            <section class="panel mb-4" th:if="${booking.status().name() == 'CHECKED_OUT'}">
+                <div class="panel__head"><h2>How was your stay?</h2></div>
+                <div class="panel__body"><a class="btn btn-gold btn-sm" th:href="@{/guest/reviews(bookingId=${booking.id()})}">Write a review</a></div>
+            </section>
+            <section class="panel" th:if="${booking.guestCanCancel()}">
+                <div class="panel__head"><h2>Cancel booking</h2></div>
+                <div class="panel__body">
+                    <p class="small text-muted" th:text="${booking.cancelNotice()}">Cancellation policy</p>
+                    <form th:action="@{/guest/bookings/{id}/cancel(id=${booking.id()})}" method="post">
+                        <label class="form-label" for="reason">Reason (optional)</label>
+                        <input type="text" class="form-control mb-3" id="reason" name="reason" maxlength="200">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel this booking</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

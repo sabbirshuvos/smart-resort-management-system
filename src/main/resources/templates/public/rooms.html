@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Rooms', ~{::main})}">
+<head>
+    <title>Rooms</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <section class="page-banner">
+        <div class="container">
+            <h1>Find your room</h1>
+            <p>Search by dates and guests, then narrow by category, price and facilities.</p>
+        </div>
+    </section>
+
+    <div class="container pb-5">
+        <div class="alert alert-warning" role="alert" th:if="${dateError}" th:text="${dateError}">Date error</div>
+
+        <div class="row g-4">
+            <!-- Filters -->
+            <aside class="col-12 col-lg-3">
+                <form class="filter-panel" th:action="@{/rooms}" method="get" aria-label="Filter rooms">
+                    <div class="mb-3">
+                        <label class="form-label" for="fCheckIn">Check-in</label>
+                        <input type="date" class="form-control" id="fCheckIn" name="checkIn"
+                               th:value="${criteria.checkIn}" th:min="${today}" data-checkin>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="fCheckOut">Check-out</label>
+                        <input type="date" class="form-control" id="fCheckOut" name="checkOut"
+                               th:value="${criteria.checkOut}" th:min="${today}" data-checkout>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="fGuests">Guests</label>
+                        <select class="form-select" id="fGuests" name="guests">
+                            <option value="">Any</option>
+                            <option th:each="n : ${#numbers.sequence(1, 12)}" th:value="${n}" th:text="${n}"
+                                    th:selected="${criteria.guests != null and criteria.guests == n}">2</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="fCategory">Category</label>
+                        <select class="form-select" id="fCategory" name="categoryId">
+                            <option value="">All categories</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                    th:selected="${criteria.categoryId != null and criteria.categoryId == c.id}">Deluxe</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="fMin">Min price</label>
+                            <input type="number" class="form-control" id="fMin" name="minPrice" min="0" step="100"
+                                   th:value="${criteria.minPrice}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="fMax">Max price</label>
+                            <input type="number" class="form-control" id="fMax" name="maxPrice" min="0" step="100"
+                                   th:value="${criteria.maxPrice}">
+                        </div>
+                    </div>
+                    <fieldset class="mb-3" th:if="${!facilityOptions.isEmpty()}">
+                        <legend class="form-label">Facilities</legend>
+                        <div class="form-check" th:each="f : ${facilityOptions}">
+                            <input class="form-check-input" type="checkbox" name="facilityIds"
+                                   th:id="'fac' + ${f.id()}" th:value="${f.id()}"
+                                   th:checked="${criteria.facilityIds.contains(f.id())}">
+                            <label class="form-check-label" th:for="'fac' + ${f.id()}" th:text="${f.name()}">Free Wi-Fi</label>
+                        </div>
+                    </fieldset>
+                    <div class="mb-3">
+                        <label class="form-label" for="fSort">Sort by</label>
+                        <select class="form-select" id="fSort" name="sort">
+                            <option value="" th:selected="${criteria.sort == null or criteria.sort == ''}">Price: low to high</option>
+                            <option value="price_desc" th:selected="${criteria.sort == 'price_desc'}">Price: high to low</option>
+                            <option value="capacity" th:selected="${criteria.sort == 'capacity'}">Most guests</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a class="btn btn-outline-primary" th:href="@{/rooms}">Clear filters</a>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Results -->
+            <section class="col-12 col-lg-9" aria-live="polite">
+                <p class="results-count">
+                    <strong th:text="${rooms.totalElements}">0</strong>
+                    room<span th:if="${rooms.totalElements != 1}">s</span> found
+                    <span th:if="${nights != null}">
+                        for <span th:text="${nights}">2</span> night<span th:if="${nights != 1}">s</span>
+                        <span class="text-muted">(room charge only; tax and service charge are added at checkout)</span>
+                    </span>
+                </p>
+
+                <div class="row g-4" th:if="${rooms.hasContent()}">
+                    <div class="col-12 col-md-6 col-xl-4" th:each="room : ${rooms.content}">
+                        <div th:replace="~{fragments/rooms :: card(${room})}"></div>
+                    </div>
+                </div>
+
+                <div class="empty-state panel" th:unless="${rooms.hasContent()}">
+                    <span class="empty-state__icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <h2 class="empty-state__title">No rooms match your search</h2>
+                    <p class="empty-state__text">Try different dates, fewer filters or a wider price range.</p>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/rooms}">Clear filters</a>
+                </div>
+
+                <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Complaint', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Complaint</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('complaints')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Complaint</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{${base}}">All complaints</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${complaint.reference() + ' - ' + complaint.subject()}">CMP</h2><span th:replace="~{fragments/ui :: badge(${complaint.status()})}"></span></div>
+                <div class="panel__body"><p class="text-muted">From <strong th:text="${complaint.guestName()}">Guest</strong></p>
+                    <dl class="kv">
+                        <dt>Category</dt><dd th:text="${complaint.category().label}">Room</dd>
+                        <dt>Booking</dt><dd th:text="${complaint.bookingReference() ?: '-'}">-</dd>
+                        <dt>Handled by</dt><dd th:text="${complaint.departmentName() ?: 'Not assigned yet'}">-</dd>
+                        <dt>Sent</dt><dd th:text="${@ui.dateTime(complaint.createdAt())}">Date</dd>
+                        <dt th:if="${complaint.resolvedAt()}">Closed</dt><dd th:if="${complaint.resolvedAt()}" th:text="${@ui.dateTime(complaint.resolvedAt())}">Date</dd>
+                    </dl>
+                    <h3 class="h6 mt-3">Description</h3><p style="white-space: pre-line;" th:text="${complaint.description()}">Text</p>
+                    <div th:if="${complaint.response()}"><h3 class="h6">Response</h3><p style="white-space: pre-line;" th:text="${complaint.response()}">Reply</p></div></div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel mb-4" th:if="${isAdmin and complaint.status().name() != 'RESOLVED' and complaint.status().name() != 'CLOSED'}">
+                <div class="panel__head"><h2>Assign to a department</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/admin/complaints/{id}/assign(id=${complaint.id()})}" method="post">
+                        <select class="form-select mb-3" name="departmentId" aria-label="Department" required><option value="">Choose...</option>
+                            <option th:each="d : ${departments}" th:value="${d.id()}" th:text="${d.name()}" th:selected="${complaint.departmentId() == d.id()}">Front Office</option></select>
+                        <button type="submit" class="btn btn-outline-primary w-100">Assign</button></form>
+                </div>
+            </section>
+            <section class="panel mb-4" th:if="${complaint.status().name() != 'RESOLVED' and complaint.status().name() != 'CLOSED'}">
+                <div class="panel__head"><h2>Respond and resolve</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{${base + '/' + complaint.id() + '/resolve'}}" method="post">
+                        <label class="form-label" for="response">Response to the guest</label>
+                        <textarea class="form-control mb-3" id="response" name="response" rows="5" maxlength="1000" required></textarea>
+                        <button type="submit" class="btn btn-primary w-100">Send response and mark resolved</button></form>
+                </div>
+            </section>
+            <section class="panel" th:if="${isAdmin and complaint.status().name() == 'RESOLVED'}">
+                <div class="panel__head"><h2>Close</h2></div>
+                <div class="panel__body"><form th:action="@{/admin/complaints/{id}/close(id=${complaint.id()})}" method="post"><button type="submit" class="btn btn-outline-primary w-100">Close complaint</button></form></div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

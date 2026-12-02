@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My attendance', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My attendance</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('my-attendance')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My attendance</h1>
+            <p>Check in and out for your shifts.</p>
+        </div>
+        
+    </div>
+
+    <section class="panel mb-4">
+        <div class="panel__head"><h2>Today</h2></div>
+        <div class="panel__body">
+            <div th:if="${today == null}">
+                <p>You haven't checked in today.</p>
+                <form th:action="@{${self + '/check-in'}}" method="post"><button type="submit" class="btn btn-gold">Check in</button></form>
+            </div>
+            <div th:if="${today != null}">
+                <p class="mb-1">Checked in at <strong th:text="${@ui.time(today.checkIn().toLocalTime())}">08:00</strong> <span th:replace="~{fragments/ui :: badge(${today.status()})}"></span></p>
+                <p th:if="${today.checkOut() != null}">Checked out at <strong th:text="${@ui.time(today.checkOut().toLocalTime())}">16:00</strong> (<span th:text="${today.workedLabel()}">8h 0m</span>)</p>
+                <form th:if="${today.checkOut() == null}" th:action="@{${self + '/check-out'}}" method="post"><button type="submit" class="btn btn-primary">Check out</button></form>
+            </div>
+            <p class="form-text mt-3">You can check in 15 minutes late before you're marked as late, and only on days you have a shift.</p>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel__head"><h2>Recent days</h2></div>
+        <div class="table-responsive" th:if="${!history.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Date</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Worked</th><th scope="col">Status</th></tr></thead>
+                <tbody><tr th:each="r : ${history}"><td th:text="${@ui.date(r.date())}">Date</td>
+                    <td th:text="${r.checkIn() != null ? @ui.time(r.checkIn().toLocalTime()) : '-'}">-</td><td th:text="${r.checkOut() != null ? @ui.time(r.checkOut().toLocalTime()) : '-'}">-</td>
+                    <td th:text="${r.workedLabel()}">-</td><td><span th:replace="~{fragments/ui :: badge(${r.status()})}"></span></td></tr></tbody>
+            </table>
+        </div>
+        <div th:if="${history.isEmpty()}" class="panel__body text-muted">No attendance recorded yet.</div>
+    </section>
+</div>
+</body>
+</html>

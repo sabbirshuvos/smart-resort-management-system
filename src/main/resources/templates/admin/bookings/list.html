@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Bookings', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Bookings</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('bookings')}"></th:block>
+</ul>
+
+<div id="page-content">
+
+    <div class="page-header">
+        <div>
+            <h1>Bookings</h1>
+            <p>Approve requests, check guests in and out, and keep availability accurate.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-hourglass-split', 'Pending approval', ${pendingCount})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-check2-circle', 'Confirmed', ${confirmedCount})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-door-open', 'Checked in', ${checkedInCount})}"></div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div th:replace="~{fragments/ui :: stat('bi-x-circle', 'Cancelled / rejected', ${cancelledRejectedCount})}"></div>
+        </div>
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar"
+          th:action="@{/admin/bookings}"
+          method="get"
+          aria-label="Filter bookings">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="q">Search</label>
+                <input type="search"
+                       class="form-control"
+                       id="q"
+                       name="q"
+                       th:value="${filter.q}"
+                       placeholder="Reference, guest or room">
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}"
+                            th:value="${s.name()}"
+                            th:text="${s.label}"
+                            th:selected="${filter.status == s}">
+                        Pending
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="from">Stay from</label>
+                <input type="date"
+                       class="form-control"
+                       id="from"
+                       name="from"
+                       th:value="${filter.from}">
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="to">Stay to</label>
+                <input type="date"
+                       class="form-control"
+                       id="to"
+                       name="to"
+                       th:value="${filter.to}">
+            </div>
+
+            <div class="col-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    Filter
+                </button>
+
+                <a class="btn btn-outline-primary"
+                   th:href="@{/admin/bookings}"
+                   aria-label="Clear filters">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            </div>
+
+        </div>
+    </form>
+
+    <section class="panel">
+
+        <div class="table-responsive" th:if="${bookings.hasContent()}">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Guest</th>
+                    <th scope="col">Room</th>
+                    <th scope="col">Stay</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"></th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="b : ${bookings.content}">
+
+                    <td class="fw-semibold" th:text="${b.reference()}">BK</td>
+
+                    <td>
+                        <span th:text="${b.guestName()}">Guest</span>
+                        <br>
+                        <span class="text-muted small"
+                              th:text="${b.guestEmail()}">mail</span>
+                    </td>
+
+                    <td th:text="${b.roomNumber()}">301</td>
+
+                    <td>
+                        <span th:text="${@ui.date(b.checkIn())}">1 Jan</span>
+                        &ndash;
+                        <span th:text="${@ui.date(b.checkOut())}">3 Jan</span>
+                    </td>
+
+                    <td class="text-end"
+                        th:text="${@ui.money(b.roomTotal())}">0</td>
+
+                    <td>
+                        <span th:replace="~{fragments/ui :: badge(${b.status()})}"></span>
+                    </td>
+
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/admin/bookings/{id}(id=${b.id()})}">
+                            Open
+                        </a>
+                    </td>
+
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <th:block th:unless="${bookings.hasContent()}">
+            <div th:replace="~{fragments/ui :: empty('bi-calendar-check', 'No bookings found', 'Change the filters or wait for new requests.')}"></div>
+        </th:block>
+
+    </section>
+
+    <div class="mt-4"
+         th:replace="~{fragments/rooms :: pagination(${pageNav})}">
+    </div>
+
+</div>
+</body>
+</html>

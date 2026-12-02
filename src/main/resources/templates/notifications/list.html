@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Notifications', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Notifications</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('notifications')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Notifications</h1>
+            <p>Updates about your bookings, tasks and requests.</p>
+        </div>
+        <form th:action="@{/notifications/read-all}" method="post"><button type="submit" class="btn btn-outline-primary">Mark all as read</button></form>
+    </div>
+
+    <section class="panel">
+        <div th:if="${notifications.hasContent()}">
+            <div class="notice-row" th:classappend="${!n.read()} ? 'notice-row--unread'" th:each="n : ${notifications.content}">
+                <form th:action="@{/notifications/{id}/open(id=${n.id()})}" method="post">
+                    <button type="submit"><strong th:text="${n.title()}">Title</strong>
+                        <span class="d-block" th:text="${n.message()}">Message</span>
+                        <span class="d-block small text-muted" th:text="${@ui.dateTime(n.createdAt())}">Date</span></button>
+                </form>
+                <span class="srms-badge srms-badge--info" th:unless="${n.read()}">New</span>
+            </div>
+        </div>
+        <th:block th:unless="${notifications.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-bell', 'No notifications', 'You are all caught up.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

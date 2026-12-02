@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Invoices', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Invoices</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('invoices')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Invoices</h1>
+            <p>Your invoices and payments.</p>
+        </div>
+        
+    </div>
+
+    <div class="alert alert-warning" role="status" th:if="${outstanding.signum() > 0}">
+        Outstanding balance: <strong th:text="${@ui.money(outstanding)}">0</strong>
+    </div>
+    <section class="panel">
+        <div class="table-responsive" th:if="${invoices.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">Invoice</th><th scope="col">Booking</th><th scope="col">Issued</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">Balance</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="i : ${invoices.content}">
+                    <td class="fw-semibold" th:text="${i.number()}">INV</td><td th:text="${i.bookingReference()}">BK</td><td th:text="${@ui.date(i.issuedAt().toLocalDate())}">Date</td>
+                    <td class="text-end" th:text="${@ui.money(i.total())}">0</td><td class="text-end" th:text="${@ui.money(i.balance())}">0</td>
+                    <td><span th:replace="~{fragments/ui :: badge(${i.status()})}"></span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/invoices/{id}(id=${i.id()})}">View</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${invoices.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-receipt', 'No invoices yet', 'An invoice is issued when a booking is confirmed.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

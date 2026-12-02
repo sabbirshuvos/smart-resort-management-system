@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My profile', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My profile</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('profile')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My profile</h1>
+            <p>Keep your contact details up to date.</p>
+        </div>
+        
+    </div>
+
+    <section class="panel" style="max-width: 40rem;">
+        <div class="panel__body">
+            <form th:action="@{/account/profile}" method="post">
+                <th:block th:if="${guestProfile != null}">
+                    <dl class="kv mb-4"><dt>Name</dt><dd th:text="${guestProfile.fullName()}">Name</dd><dt>Email</dt><dd th:text="${guestProfile.email()}">mail</dd></dl>
+                    <div class="mb-3"><label class="form-label" for="phone">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" th:value="${guestProfile.phone()}" maxlength="30" required></div>
+                    <div class="mb-3"><label class="form-label" for="address">Address</label>
+                        <input type="text" class="form-control" id="address" name="address" th:value="${guestProfile.address()}" maxlength="255"></div>
+                    <div class="mb-4"><label class="form-label" for="nationality">Nationality</label>
+                        <input type="text" class="form-control" id="nationality" name="nationality" th:value="${guestProfile.nationality()}" maxlength="60"></div>
+                </th:block>
+                <th:block th:if="${employee != null}">
+                    <dl class="kv mb-4">
+                        <dt>Name</dt><dd th:text="${employee.fullName()}">Name</dd><dt>Employee ID</dt><dd th:text="${employee.code()}">EMP</dd>
+                        <dt>Email</dt><dd th:text="${employee.email()}">mail</dd><dt>Department</dt><dd th:text="${employee.departmentName() ?: '-'}">-</dd>
+                        <dt>Job title</dt><dd th:text="${employee.jobTitle() ?: '-'}">-</dd><dt>Hire date</dt><dd th:text="${@ui.date(employee.hireDate())}">Date</dd>
+                    </dl>
+                    <div class="mb-3"><label class="form-label" for="phone">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" th:value="${employee.phone()}" maxlength="30"></div>
+                    <div class="mb-4"><label class="form-label" for="emergencyContact">Emergency contact</label>
+                        <input type="text" class="form-control" id="emergencyContact" name="emergencyContact" th:value="${employee.emergencyContact()}" maxlength="120"></div>
+                    <p class="form-text">Your name, role and department are managed by an administrator.</p>
+                </th:block>
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

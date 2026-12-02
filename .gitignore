@@ -1,0 +1,37 @@
+
+# Build output
+target/
+build/
+*.class
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.local.yml
+*.local.yaml
+application-local.yml
+
+# Database backups only (keep Flyway migration SQL files)
+*_backup.sql
+backup*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Uploaded files
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Service request', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Service request</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('requests')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Service request</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{${base}}">All requests</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="panel">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${request.reference()}">SRQ</h2><span th:replace="~{fragments/ui :: badge(${request.status()})}"></span></div>
+                <div class="panel__body">
+                    <dl class="kv">
+                        <dt>Service</dt><dd><span th:text="${request.itemName()}">Name</span> &times; <span th:text="${request.quantity()}">1</span></dd>
+                        <dt>Guest</dt><dd th:text="${request.guestName()}">Guest</dd><dt>Room</dt><dd th:text="${request.roomNumber()}">301</dd>
+                        <dt>Booking</dt><dd th:text="${request.bookingReference()}">BK</dd><dt>Department</dt><dd th:text="${request.departmentName()}">Dept</dd>
+                        <dt>Price</dt><dd th:text="${request.total().signum() == 0 ? 'Free' : @ui.money(request.total())}">0</dd>
+                        <dt>Notes</dt><dd th:text="${request.notes() ?: '-'}">-</dd><dt>Assigned to</dt><dd th:text="${request.assigneeName() ?: 'Unassigned'}">-</dd>
+                        <dt>Requested</dt><dd th:text="${@ui.dateTime(request.createdAt())}">Date</dd>
+                        <dt th:if="${request.completedAt()}">Completed</dt><dd th:if="${request.completedAt()}" th:text="${@ui.dateTime(request.completedAt())}">Date</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="panel" th:unless="${request.status().name() == 'COMPLETED' or request.status().name() == 'CANCELLED'}">
+                <div class="panel__head"><h2>Actions</h2></div>
+                <div class="panel__body d-flex flex-column gap-3">
+                    <form th:if="${request.status().name() == 'REQUESTED'}" th:action="@{${base + '/' + request.id() + '/claim'}}" method="post"><button type="submit" class="btn btn-primary w-100">Take this request</button></form>
+                    <form th:if="${request.status().name() == 'ASSIGNED'}" th:action="@{${base + '/' + request.id() + '/start'}}" method="post"><button type="submit" class="btn btn-primary w-100">Start work</button></form>
+                    <form th:if="${request.status().name() == 'ASSIGNED' or request.status().name() == 'IN_PROGRESS'}" th:action="@{${base + '/' + request.id() + '/complete'}}" method="post"><button type="submit" class="btn btn-gold w-100">Mark complete</button></form>
+                    <form th:if="${canAssign}" th:action="@{${base + '/' + request.id() + '/assign'}}" method="post">
+                        <label class="form-label" for="employeeId">Assign to</label>
+                        <select class="form-select mb-2" id="employeeId" name="employeeId" required><option value="">Choose...</option>
+                            <option th:each="e : ${staff}" th:value="${e.id()}" th:text="${e.fullName() + ' (' + e.code() + ')'}">Name</option></select>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Assign</button></form>
+                    <form th:if="${canAssign}" th:action="@{${base + '/' + request.id() + '/cancel'}}" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Cancel request</button></form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

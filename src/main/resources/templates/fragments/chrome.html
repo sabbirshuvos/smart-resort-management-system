@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Public site header -->
+<header th:fragment="siteHeader" class="site-nav" id="siteNav">
+    <nav class="navbar navbar-expand-lg" aria-label="Main">
+        <div class="container">
+            <a th:replace="~{fragments/brand :: brand('/', 'light')}"></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu"
+                    aria-controls="siteMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="siteMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" th:href="@{/}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/rooms}">Rooms</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/services}">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/reviews}">Reviews</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/about}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/contact}">Contact</a></li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0" sec:authorize="isAnonymous()">
+                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Sign in</a>
+                    </li>
+                    <li class="nav-item ms-lg-1 mt-2 mt-lg-0" sec:authorize="isAnonymous()">
+                        <a class="btn btn-gold btn-sm" th:href="@{/register}">Create account</a>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0" sec:authorize="isAuthenticated()">
+                        <a class="btn btn-gold btn-sm" th:href="@{/dashboard}">My dashboard</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Public site footer -->
+<footer th:fragment="siteFooter" class="site-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <a th:replace="~{fragments/brand :: brand('/', 'light')}"></a>
+        <ul class="list-inline mb-0 site-footer__links">
+            <li class="list-inline-item"><a th:href="@{/rooms}">Rooms</a></li>
+            <li class="list-inline-item"><a th:href="@{/services}">Services</a></li>
+            <li class="list-inline-item"><a th:href="@{/reviews}">Reviews</a></li>
+            <li class="list-inline-item"><a th:href="@{/about}">About</a></li>
+            <li class="list-inline-item"><a th:href="@{/contact}">Contact</a></li>
+        </ul>
+        <p class="site-footer__note mb-0">
+            &copy; <span th:text="${currentYear ?: ''}">2026</span>
+            <span th:text="${resortName ?: 'Smart Resort'}">Smart Resort</span>. All rights reserved.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

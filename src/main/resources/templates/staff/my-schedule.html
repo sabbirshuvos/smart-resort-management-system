@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My schedule', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My schedule</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('my-schedule')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My schedule</h1>
+            <p>Your shifts for the week.</p>
+        </div>
+        
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="btn-group" role="group" aria-label="Change week">
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${self + '?from=' + prevFrom + '&amp;to=' + prevTo}}"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${self}}">This week</a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{${self + '?from=' + nextFrom + '&amp;to=' + nextTo}}">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <strong><span th:text="${@ui.date(range.from())}">1 Jan</span> &ndash; <span th:text="${@ui.date(range.to())}">7 Jan</span></strong>
+    </div>
+    <section class="panel mb-4">
+        <div class="table-responsive" th:if="${!shifts.isEmpty()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Shift</th><th scope="col">Notes</th></tr></thead>
+                <tbody><tr th:each="s : ${shifts}"><td th:text="${#temporals.format(s.date(), 'EEE d MMM')}">Mon 1 Jan</td>
+                    <td th:text="${@ui.time(s.start()) + ' - ' + @ui.time(s.end())}">08:00 - 16:00</td><td th:text="${s.label()}">Morning</td><td th:text="${s.notes() ?: '-'}">-</td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:if="${shifts.isEmpty()}"><div th:replace="~{fragments/ui :: empty('bi-calendar3', 'No shifts in this period', 'Your manager schedules shifts. They appear here.')}"></div></th:block>
+    </section>
+    <section class="panel" th:if="${!leaves.isEmpty()}">
+        <div class="panel__head"><h2>My approved leave</h2></div>
+        <ul class="list-group list-group-flush"><li class="list-group-item" th:each="l : ${leaves}"
+            th:text="${@ui.label(l.type()) + ': ' + @ui.date(l.start()) + ' - ' + @ui.date(l.end())}">Annual</li></ul>
+    </section>
+</div>
+</body>
+</html>

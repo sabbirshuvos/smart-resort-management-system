@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Leave requests', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Leave requests</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('leave')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Leave requests</h1>
+            <p>Approve or decline leave. Approval removes scheduled shifts in that period.</p>
+        </div>
+        
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{${base + '/leave'}}" method="get" aria-label="Filter leave">
+        <div class="row g-3 align-items-end"><div class="col-8 col-md-4"><label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status"><option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${@ui.label(s)}" th:selected="${status == s}">Pending</option></select></div>
+            <div class="col-4 col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div></div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${requests.hasContent()}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Dates</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col">Decision</th></tr></thead>
+                <tbody><tr th:each="l : ${requests.content}">
+                    <td><span th:text="${l.employeeName()}">Name</span><br><span class="text-muted small" th:text="${l.departmentName() ?: '-'}">Dept</span></td>
+                    <td th:text="${@ui.label(l.type())}">Annual</td>
+                    <td><span th:text="${@ui.date(l.start())}">1 Jan</span> &ndash; <span th:text="${@ui.date(l.end())}">3 Jan</span> <span class="text-muted small">(<span th:text="${l.days()}">3</span> days)</span></td>
+                    <td th:text="${l.reason() ?: '-'}">-</td><td><span th:replace="~{fragments/ui :: badge(${l.status()})}"></span></td>
+                    <td>
+                        <div th:if="${l.status().name() == 'PENDING'}">
+                            <form th:action="@{${base + '/leave/' + l.id() + '/approve'}}" method="post" class="d-flex gap-1 mb-1">
+                                <input type="text" class="form-control form-control-sm" name="note" maxlength="200" placeholder="Note (optional)" aria-label="Decision note">
+                                <button type="submit" class="btn btn-primary btn-sm">Approve</button></form>
+                            <form th:action="@{${base + '/leave/' + l.id() + '/reject'}}" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Decline</button></form>
+                        </div>
+                        <span class="small text-muted" th:if="${l.status().name() != 'PENDING'}" th:text="${l.decisionNote() ?: '-'}">-</span>
+                    </td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${requests.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-airplane', 'No leave requests', 'Requests from your team appear here.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/public :: layout('About us', ~{::main})}">
+<head>
+    <title>About us</title>
+</head>
+<body>
+<main id="main" class="page-main">
+    <section class="page-banner"><div class="container"><h1>About us</h1><p>A calm stay, run with care.</p></div></section>
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h2 class="h4">Welcome to <span th:text="${resortName ?: 'Smart Resort'}">Smart Resort</span></h2>
+                <p>We are a resort that puts the guest first. Choose your room, send a booking request, and manage your stay from one place: invoices, service requests and feedback all live in your account.</p>
+                <p>Behind the scenes, our team uses the same system to confirm bookings, schedule shifts and respond to requests, so what you ask for reaches the right people quickly.</p>
+                <a class="btn btn-gold" th:href="@{/rooms}">Browse rooms</a>
+                <a class="btn btn-outline-primary ms-2" th:href="@{/contact}">Contact us</a>
+            </div>
+            <div class="col-lg-5">
+                <div class="panel"><div class="panel__body">
+                    <h2 class="h5">Find us</h2>
+                    <p class="mb-1" th:text="${site.address()}">Address</p><p class="mb-1" th:text="${site.phone()}">Phone</p>
+                    <p class="mb-1"><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}">email</a></p><p class="text-muted mb-0" th:text="${site.hours()}">Hours</p>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

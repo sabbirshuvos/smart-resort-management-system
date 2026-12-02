@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Complaints', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Complaints</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('complaints')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Complaints</h1>
+            <p>We take every complaint seriously.</p>
+        </div>
+        
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <section class="panel">
+                <div class="panel__head"><h2>Report a problem</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{/guest/complaints}" th:object="${form}" method="post" novalidate>
+                        <div class="mb-3"><label class="form-label" for="bookingId">Related stay (optional)</label>
+                            <select class="form-select" id="bookingId" th:field="*{bookingId}"><option value="">Not about a stay</option>
+                                <option th:each="b : ${stays}" th:value="${b.id()}" th:text="${b.reference() + ' - Room ' + b.roomNumber()}">Stay</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="category">Category</label>
+                            <select class="form-select" id="category" th:field="*{category}" th:errorclass="is-invalid"><option value="">Choose...</option>
+                                <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}">Room</option></select>
+                            <div class="invalid-feedback" th:errors="*{category}">Choose a category.</div></div>
+                        <div class="mb-3"><label class="form-label" for="subject">Subject</label><input type="text" class="form-control" id="subject" th:field="*{subject}" maxlength="120" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{subject}">Enter a subject.</div></div>
+                        <div class="mb-3"><label class="form-label" for="description">What happened?</label><textarea class="form-control" id="description" th:field="*{description}" rows="5" maxlength="1500" th:errorclass="is-invalid" required></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}">Describe the problem.</div></div>
+                        <button type="submit" class="btn btn-primary">Send complaint</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="panel">
+                <div class="panel__head"><h2>My complaints</h2></div>
+                <div class="table-responsive" th:if="${!myComplaints.isEmpty()}">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Reference</th><th scope="col">Subject</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+                        <tbody><tr th:each="c : ${myComplaints}"><td th:text="${c.reference()}">CMP</td><td th:text="${c.subject()}">Subject</td><td><span th:replace="~{fragments/ui :: badge(${c.status()})}"></span></td>
+                            <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/guest/complaints/{id}(id=${c.id()})}">View</a></td></tr></tbody>
+                    </table>
+                </div>
+                <div th:if="${myComplaints.isEmpty()}" class="panel__body text-muted">No complaints.</div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

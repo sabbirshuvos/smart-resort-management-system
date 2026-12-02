@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Contact messages', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Contact messages</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('messages')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Contact messages</h1>
+            <p>Messages sent from the public contact form.</p>
+        </div>
+        
+    </div>
+
+    <section class="panel">
+        <div class="panel__body">
+            <p class="text-muted" th:if="${!messages.hasContent()}">No messages yet.</p>
+            <article class="announcement" th:each="m : ${messages.content}">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><h3 class="h6 mb-1" th:text="${m.subject()}">Subject</h3>
+                    <span class="srms-badge" th:classappend="${m.handled()} ? 'srms-badge--success' : 'srms-badge--warning'" th:text="${m.handled()} ? 'Handled' : 'New'">New</span></div>
+                <p class="small text-muted mb-1"><span th:text="${m.name()}">Name</span> &middot; <a th:href="'mailto:' + ${m.email()}" th:text="${m.email()}">mail</a> &middot; <span th:text="${@ui.dateTime(m.createdAt())}">Date</span></p>
+                <p style="white-space: pre-line;" th:text="${m.message()}">Message</p>
+                <form th:action="@{/admin/messages/{id}/handled(id=${m.id()})}" method="post"><input type="hidden" name="handled" th:value="${!m.handled()}">
+                    <button type="submit" class="btn btn-outline-primary btn-sm" th:text="${m.handled()} ? 'Mark as new' : 'Mark as handled'">Mark as handled</button></form>
+            </article>
+        </div>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

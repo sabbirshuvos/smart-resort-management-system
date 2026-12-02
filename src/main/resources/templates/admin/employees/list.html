@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Employees', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Employees</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('employees')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Employees</h1>
+            <p>Staff accounts, departments and roles.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/employees/new}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add employee</a>
+    </div>
+
+    <form class="panel panel__body mb-4 filter-bar" th:action="@{/admin/employees}" method="get" aria-label="Filter employees">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4"><label class="form-label" for="q">Search</label>
+                <input type="search" class="form-control" id="q" name="q" th:value="${q}" placeholder="Name, email or employee ID"></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="departmentId">Department</label>
+                <select class="form-select" id="departmentId" name="departmentId"><option value="">All</option>
+                    <option th:each="d : ${departments}" th:value="${d.id()}" th:text="${d.name()}" th:selected="${departmentId != null and departmentId == d.id()}">Front Office</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="enabled">Account</label>
+                <select class="form-select" id="enabled" name="enabled"><option value="">All</option>
+                    <option value="true" th:selected="${enabled != null and enabled}">Active</option>
+                    <option value="false" th:selected="${enabled != null and !enabled}">Disabled</option></select></div>
+            <div class="col-12 col-md-3 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                <a class="btn btn-outline-primary" th:href="@{/admin/employees}" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a></div>
+        </div>
+    </form>
+    <section class="panel">
+        <div class="table-responsive" th:if="${employees.hasContent()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Job title</th><th scope="col">Account</th><th scope="col"></th></tr></thead>
+                <tbody><tr th:each="e : ${employees.content}">
+                    <td class="fw-semibold" th:text="${e.code()}">EMP-0001</td>
+                    <td><span th:text="${e.fullName()}">Name</span><br><span class="text-muted small" th:text="${e.email()}">mail</span></td>
+                    <td th:text="${@ui.label(e.role())}">Employee</td><td th:text="${e.departmentName() ?: '-'}">Dept</td><td th:text="${e.jobTitle() ?: '-'}">Title</td>
+                    <td><span class="srms-badge" th:classappend="${e.enabled()} ? 'srms-badge--success' : 'srms-badge--neutral'" th:text="${e.enabled()} ? 'Active' : 'Disabled'">Active</span></td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" th:href="@{/admin/employees/{id}(id=${e.id()})}">Open</a></td></tr></tbody>
+            </table>
+        </div>
+        <th:block th:unless="${employees.hasContent()}"><div th:replace="~{fragments/ui :: empty('bi-people', 'No employees found', 'Add the first staff member or change the filters.')}"></div></th:block>
+    </section>
+    <div class="mt-4" th:replace="~{fragments/rooms :: pagination(${pageNav})}"></div>
+</div>
+</body>
+</html>

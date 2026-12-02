@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('Task', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>Task</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('tasks')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>Task</h1>
+            
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{${base}}">All tasks</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel mb-4">
+                <div class="panel__head d-flex justify-content-between align-items-center"><h2 th:text="${task.title()}">Title</h2><span th:replace="~{fragments/ui :: badge(${task.status()})}"></span></div>
+                <div class="panel__body">
+                    <p th:if="${task.description()}" th:text="${task.description()}" style="white-space: pre-line;">Description</p>
+                    <dl class="kv">
+                        <dt>Assigned to</dt><dd><span th:text="${task.assigneeName()}">Name</span> <span class="text-muted" th:text="${task.assigneeCode()}">EMP</span></dd>
+                        <dt>Department</dt><dd th:text="${task.departmentName() ?: '-'}">-</dd>
+                        <dt>Priority</dt><dd><span th:replace="~{fragments/ui :: badge(${task.priority()})}"></span></dd>
+                        <dt>Due</dt><dd><span th:text="${task.dueDate() != null ? @ui.date(task.dueDate()) : 'No due date'}">-</span> <span class="srms-badge srms-badge--danger" th:if="${task.overdue()}">Overdue</span></dd>
+                        <dt th:if="${task.roomNumber()}">Room</dt><dd th:if="${task.roomNumber()}" th:text="${task.roomNumber()}">301</dd>
+                        <dt>Created</dt><dd th:text="${@ui.dateTime(task.createdAt())}">Date</dd>
+                        <dt th:if="${task.completedAt()}">Completed</dt><dd th:if="${task.completedAt()}" th:text="${@ui.dateTime(task.completedAt())}">Date</dd>
+                    </dl>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel__head"><h2>Notes</h2></div>
+                <div class="panel__body">
+                    <ul class="timeline" th:if="${!task.notes().isEmpty()}">
+                        <li th:each="n : ${task.notes()}"><strong th:text="${n.author()}">Name</strong> <span class="text-muted small" th:text="${@ui.dateTime(n.createdAt())}">Date</span><br><span th:text="${n.note()}">Note</span></li>
+                    </ul>
+                    <p class="text-muted" th:if="${task.notes().isEmpty()}">No notes yet.</p>
+                    <form th:action="@{${base + '/' + task.id() + '/notes'}}" method="post" class="mt-3">
+                        <label class="form-label" for="note">Add a note</label>
+                        <textarea class="form-control mb-2" id="note" name="note" rows="2" maxlength="500" required></textarea>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Add note</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="panel mb-4" th:if="${task.status().name() == 'PENDING' or task.status().name() == 'IN_PROGRESS'}">
+                <div class="panel__head"><h2>Update status</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{${base + '/' + task.id() + '/status'}}" method="post">
+                        <label class="form-label" for="newStatus">Status</label>
+                        <select class="form-select mb-3" id="newStatus" name="status">
+                            <option value="IN_PROGRESS" th:selected="${task.status().name() == 'IN_PROGRESS'}">In progress</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="CANCELLED" th:if="${canManage}">Cancelled</option>
+                        </select>
+                        <label class="form-label" for="statusNote">Note (optional)</label>
+                        <input type="text" class="form-control mb-3" id="statusNote" name="note" maxlength="500">
+                        <button type="submit" class="btn btn-primary w-100">Update</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel" th:if="${canManage and (task.status().name() == 'PENDING' or task.status().name() == 'IN_PROGRESS')}">
+                <div class="panel__head"><h2>Reassign</h2></div>
+                <div class="panel__body">
+                    <form th:action="@{${base + '/' + task.id() + '/reassign'}}" method="post">
+                        <select class="form-select mb-3" name="employeeId" aria-label="New assignee" required>
+                            <option value="">Choose...</option>
+                            <option th:each="e : ${employees}" th:value="${e.id()}" th:text="${e.fullName() + ' (' + e.code() + ')'}">Name</option></select>
+                        <button type="submit" class="btn btn-outline-primary w-100">Reassign</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>

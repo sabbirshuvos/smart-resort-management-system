@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/dashboard :: layout('My reviews', ~{::#page-nav}, ~{::#page-content})}">
+<head>
+    <title>My reviews</title>
+</head>
+<body>
+
+<ul id="page-nav" class="app-nav__list">
+    <th:block th:replace="~{fragments/nav :: menu('reviews')}"></th:block>
+</ul>
+
+<div id="page-content">
+    <div class="page-header">
+        <div>
+            <h1>My reviews</h1>
+            <p>Tell others about your stay.</p>
+        </div>
+        
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <section class="panel">
+                <div class="panel__head"><h2>Review a stay</h2></div>
+                <div class="panel__body">
+                    <p class="text-muted" th:if="${reviewable.isEmpty()}">You can review a stay after you have checked out.</p>
+                    <form th:unless="${reviewable.isEmpty()}" th:action="@{/guest/reviews}" th:object="${form}" method="post" novalidate>
+                        <div class="mb-3"><label class="form-label" for="bookingId">Stay</label>
+                            <select class="form-select" id="bookingId" th:field="*{bookingId}" th:errorclass="is-invalid" required>
+                                <option value="">Choose...</option>
+                                <option th:each="b : ${reviewable}" th:value="${b.id()}" th:text="${'Room ' + b.roomNumber() + ', ' + @ui.date(b.checkIn()) + ' - ' + @ui.date(b.checkOut())}">Stay</option></select>
+                            <div class="invalid-feedback" th:errors="*{bookingId}">Choose a stay.</div></div>
+                        <div class="mb-3"><label class="form-label" for="rating">Rating</label>
+                            <select class="form-select" id="rating" th:field="*{rating}" th:errorclass="is-invalid" required>
+                                <option value="">Choose...</option>
+                                <option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select>
+                            <div class="invalid-feedback" th:errors="*{rating}">Choose a rating.</div></div>
+                        <div class="mb-3"><label class="form-label" for="title">Title</label><input type="text" class="form-control" id="title" th:field="*{title}" maxlength="100" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{title}">Add a title.</div></div>
+                        <div class="mb-3"><label class="form-label" for="comment">Your review</label><textarea class="form-control" id="comment" th:field="*{comment}" rows="5" maxlength="1500" th:errorclass="is-invalid" required></textarea>
+                            <div class="invalid-feedback" th:errors="*{comment}">Write your review.</div></div>
+                        <button type="submit" class="btn btn-gold">Publish review</button>
+                        <p class="form-text mt-2">Reviews are public and show your first name and last initial.</p>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="panel">
+                <div class="panel__head"><h2>My reviews</h2></div>
+                <div class="panel__body">
+                    <p class="text-muted" th:if="${myReviews.isEmpty()}">No reviews yet.</p>
+                    <article class="announcement" th:each="r : ${myReviews}">
+                        <p class="rating-stars mb-1" th:text="${@ui.stars(r.rating())}">★★★★★</p>
+                        <h3 class="h6 mb-1" th:text="${r.title()}">Title</h3><p class="mb-1" th:text="${r.comment()}">Comment</p>
+                        <p class="small mb-1" th:if="${r.adminReply()}"><strong>Reply from the resort:</strong> <span th:text="${r.adminReply()}">Reply</span></p>
+                        <p class="small text-muted mb-0"><span th:text="${@ui.date(r.createdAt().toLocalDate())}">Date</span> &middot; <span th:replace="~{fragments/ui :: badge(${r.status()})}"></span></p>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+</body>
+</html>
