@@ -27,8 +27,9 @@
                 </form>
             </div>
             <div class="col-lg-5"><div class="panel"><div class="panel__body">
-                <h2 class="h5">Reach us directly</h2><p class="mb-1" th:text="${site.address()}">Address</p><p class="mb-1" th:text="${site.phone()}">Phone</p>
-                <p class="mb-1"><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}">email</a></p><p class="text-muted mb-0" th:text="${site.hours()}">Hours</p></div></div></div>
+                <h2 class="h5">Planning your stay</h2>
+                    <p>Share your dates, preferred room and number of guests in the form. Watch your email for a reply.</p>
+                    <th:block th:replace="~{fragments/trip :: contactDetails}"></th:block></div></div></div>
         </div>
     </div>
 </main>

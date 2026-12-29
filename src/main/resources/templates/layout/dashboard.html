@@ -31,6 +31,12 @@
             <a th:replace="~{fragments/brand :: brand('/', 'light')}"></a>
         </div>
 
+        <div class="menu-search" hidden>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="menuFilter" type="search" placeholder="Find a page" aria-label="Filter menu links" autocomplete="off">
+            <kbd>/</kbd>
+        </div>
+        <p id="menuEmpty" role="status" hidden>No matching pages</p>
         <nav class="app-nav" aria-label="Primary">
             <th:block th:replace="${nav}"></th:block>
         </nav>
@@ -76,5 +82,7 @@
 
 <div th:replace="~{fragments/feedback :: flash}"></div>
 <th:block th:replace="~{fragments/head :: scripts}"></th:block>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/charts.js}" defer></script>
 </body>
 </html>

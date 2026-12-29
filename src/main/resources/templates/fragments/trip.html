@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="tools">
+    <dialog id="savedDialog" class="trip-dialog" aria-labelledby="savedTitle">
+        <button type="button" data-close class="round-control" aria-label="Close saved rooms"><i class="bi bi-x-lg"></i></button>
+        <p class="kicker">Your shortlist</p>
+        <h2 id="savedTitle">Saved rooms</h2>
+        <p class="muted" id="savedNote">Saved in this browser.</p>
+        <div id="savedList"></div>
+        <a class="btn btn-primary" th:href="@{/#categories}">Explore room types</a>
+    </dialog>
+    <dialog id="budgetDialog" class="trip-dialog" aria-labelledby="budgetTitle">
+        <button type="button" data-close class="round-control" aria-label="Close calculator"><i class="bi bi-x-lg"></i></button>
+        <p class="kicker">Stay planner</p>
+        <h2 id="budgetTitle">Estimate your stay</h2>
+        <p class="muted">Enter a nightly budget for one room. This estimate includes service charge and tax.</p>
+        <form id="planner" th:action="@{/rooms/estimate}" th:attr="data-symbol=${site.currencySymbol() == '৳' ? 'BDT' : site.currencySymbol()}">
+            <div class="plan-fields">
+                <label>Nightly rate (<span th:text="${site.currencySymbol() == '৳' ? 'BDT' : site.currencySymbol()}">৳</span>)
+                    <input name="rate" type="number" class="form-control" min="0.01" max="9999999.99" step="0.01" inputmode="decimal" placeholder="e.g. 4500" required>
+                </label>
+                <label>Nights<input name="nights" type="number" class="form-control" min="1" max="30" value="2" required></label>
+                <label>Guests<input name="guests" type="number" class="form-control" min="1" max="12" value="2" required></label>
+            </div>
+            <p id="planStatus" role="status"></p>
+            <dl class="plan-total" aria-live="polite" hidden>
+                <dt>Room charge</dt><dd data-cost="subtotal"></dd>
+                <dt>Service charge</dt><dd data-cost="serviceCharge"></dd>
+                <dt>Tax</dt><dd data-cost="tax"></dd>
+                <dt>Estimated total</dt><dd data-cost="total"></dd>
+                <dt>Per guest</dt><dd data-cost="share"></dd>
+            </dl>
+            <button type="submit" class="btn btn-primary w-100">Calculate</button>
+        </form>
+        <p class="small muted mt-3 mb-0">Planning only. No reservation is made. Extra services and discounts are excluded.</p>
+    </dialog>
+    <dialog id="photoDialog" class="photo-dialog" aria-label="Resort gallery">
+        <button type="button" data-close class="round-control" aria-label="Close gallery"><i class="bi bi-x-lg"></i></button>
+        <img id="largePhoto" alt="">
+        <div class="photo-bar">
+            <button type="button" class="round-control" data-step="-1" aria-label="Previous image"><i class="bi bi-arrow-left"></i></button>
+            <span id="photoLabel" aria-live="polite"></span>
+            <button type="button" class="round-control" data-step="1" aria-label="Next image"><i class="bi bi-arrow-right"></i></button>
+        </div>
+    </dialog>
+    <div class="sr-feedback" role="status" hidden></div>
+</th:block>
+<button type="button" th:fragment="save(kind, id, name)" class="save-room" hidden
+        th:attr="data-save=${kind + ':' + id},data-title=${name},aria-label=${'Save ' + name}" aria-pressed="false">
+    <i class="bi bi-heart" aria-hidden="true"></i>
+</button>
+<th:block th:fragment="contactDetails">
+    <p class="mb-1" th:unless="${site.address() == 'Your resort address, City, Country'}" th:text="${site.address()}"></p>
+    <p class="mb-1" th:unless="${site.phone() == '+000 0000 000000'}" th:text="${site.phone()}"></p>
+    <p class="mb-1" th:unless="${site.email() == 'info@example.com'}"><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}"></a></p>
+</th:block>
+</body></html>

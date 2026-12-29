@@ -5,11 +5,11 @@
   --bs-body-color: var(--srms-ink);
   --bs-border-color: var(--srms-line);
   --bs-primary: var(--srms-navy-900);
-  --bs-primary-rgb: 11, 31, 58;
+  --bs-primary-rgb: 16, 63, 57;
   --bs-link-color: var(--srms-navy-700);
-  --bs-link-color-rgb: 36, 66, 116;
+  --bs-link-color-rgb: 33, 103, 92;
   --bs-link-hover-color: var(--srms-navy-900);
-  --bs-link-hover-color-rgb: 11, 31, 58;
+  --bs-link-hover-color-rgb: 16, 63, 57;
   --bs-border-radius: var(--srms-radius-md);
   --bs-border-radius-lg: var(--srms-radius-lg);
   --bs-secondary-color: var(--srms-muted);

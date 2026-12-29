@@ -37,6 +37,7 @@
             <!-- Summary and booking -->
             <div class="col-12 col-lg-5">
                 <p class="room-card-lg__category" th:text="${room.categoryName()}">Deluxe Room</p>
+                <button th:replace="~{fragments/trip :: save('room', ${room.id()}, ${room.categoryName() + ' ' + room.roomNumber()})}"></button>
                 <h1 class="mb-2" th:text="'Room ' + ${room.roomNumber()}">Room 301</h1>
                 <p class="room-meta">
                     <i class="bi bi-people" aria-hidden="true"></i> Up to <span th:text="${room.maxGuests()}">2</span> guests
@@ -48,6 +49,7 @@
                     <span class="room-price__unit">per night</span>
                 </p>
 
+                <button type="button" hidden class="more-link mb-3" th:attr="data-estimate=${room.pricePerNight()}"><i class="bi bi-calculator"></i>Estimate with tax</button>
                 <div class="panel mb-3" th:if="${nights != null}">
                     <div class="panel__body">
                         <p class="mb-1">

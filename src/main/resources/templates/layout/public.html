@@ -15,12 +15,13 @@
     <title th:text="${title} + ' | ' + ${resortName ?: 'Smart Resort'}">Smart Resort</title>
     <th:block th:replace="~{fragments/head :: assets}"></th:block>
 </head>
-<body class="site">
+<body class="site" th:classappend="${title == 'Welcome'} ? 'welcome'">
 <a class="skip-link" href="#main">Skip to content</a>
 <header th:replace="~{fragments/chrome :: siteHeader}"></header>
 
 <th:block th:replace="${content}"></th:block>
 
+<th:block th:replace="~{fragments/trip :: tools}"></th:block>
 <footer th:replace="~{fragments/chrome :: siteFooter}"></footer>
 <div th:replace="~{fragments/feedback :: flash}"></div>
 <th:block th:replace="~{fragments/head :: scripts}"></th:block>

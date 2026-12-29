@@ -12,23 +12,22 @@
                 <i class="bi bi-list fs-4" aria-hidden="true"></i>
             </button>
             <div class="collapse navbar-collapse" id="siteMenu">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" th:href="@{/}">Home</a></li>
+                <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/rooms}">Rooms</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/services}">Services</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/reviews}">Reviews</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/about}">About</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/contact}">Contact</a></li>
-                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0" sec:authorize="isAnonymous()">
-                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Sign in</a>
-                    </li>
-                    <li class="nav-item ms-lg-1 mt-2 mt-lg-0" sec:authorize="isAnonymous()">
-                        <a class="btn btn-gold btn-sm" th:href="@{/register}">Create account</a>
-                    </li>
-                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0" sec:authorize="isAuthenticated()">
-                        <a class="btn btn-gold btn-sm" th:href="@{/dashboard}">My dashboard</a>
-                    </li>
+                    <li class="nav-item d-lg-none" sec:authorize="isAnonymous()"><a class="nav-link" th:href="@{/register}">Create account</a></li>
                 </ul>
+            </div>
+            <div class="header-tools">
+                <button type="button" data-saved-open class="saved-trigger" aria-label="Saved rooms" title="Saved rooms" hidden>
+                    <i class="bi bi-heart" aria-hidden="true"></i><span data-count hidden></span>
+                </button>
+                <a class="sign-link" th:href="@{/login}" sec:authorize="isAnonymous()"><i class="bi bi-person" aria-hidden="true"></i>Sign in</a>
+                <a class="sign-link" th:href="@{/dashboard}" sec:authorize="isAuthenticated()">Dashboard</a>
             </div>
         </div>
     </nav>
@@ -44,6 +43,7 @@
             <li class="list-inline-item"><a th:href="@{/reviews}">Reviews</a></li>
             <li class="list-inline-item"><a th:href="@{/about}">About</a></li>
             <li class="list-inline-item"><a th:href="@{/contact}">Contact</a></li>
+            <li class="list-inline-item" sec:authorize="isAnonymous()"><a th:href="@{/register}">Create account</a></li>
         </ul>
         <p class="site-footer__note mb-0">
             &copy; <span th:text="${currentYear ?: ''}">2026</span>

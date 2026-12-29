@@ -1,159 +1,136 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout/public :: layout('Welcome', ~{::main})}">
-<head>
-    <title>Welcome</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/public :: layout('Welcome', ~{::main})}">
 <body>
 <main id="main">
-
-    <!-- Hero with availability search -->
-    <section class="hero">
-        <div class="hero__glow" aria-hidden="true"></div>
-        <div class="container">
-            <div class="hero__inner">
-                <h1 class="hero__title">A calm stay, run with care.</h1>
-                <p class="hero__lead">Browse rooms, book your dates and manage your stay from one place.</p>
-                <div class="d-flex flex-wrap gap-2" sec:authorize="isAnonymous()">
-                    <a class="btn btn-gold btn-lg" th:href="@{/rooms}">Browse rooms</a>
-                    <a class="btn btn-outline-light btn-lg" th:href="@{/login}">Sign in</a>
-                </div>
-                <div class="d-flex flex-wrap gap-2" sec:authorize="isAuthenticated()">
-                    <a class="btn btn-gold btn-lg" th:href="@{/rooms}">Browse rooms</a>
-                    <a class="btn btn-outline-light btn-lg" th:href="@{/dashboard}">My dashboard</a>
-                </div>
-            </div>
+    <section class="retreat" aria-label="Welcome">
+        <img class="retreat-image" th:src="@{/img/retreat.webp}" alt="" fetchpriority="high" width="1984" height="794"
+             data-photo="Pool at sunset · Concept image">
+        <div class="retreat-copy">
+            <p class="overline">Welcome to <span th:text="${resortName}">Smart Resort</span></p>
+            <h1>Where time <em>slows down.</em></h1>
+            <p class="retreat-intro">Find your room, plan your stay and wake up at your own pace.</p>
+            <button class="gallery-link" type="button" data-gallery hidden><i class="bi bi-images" aria-hidden="true"></i> View gallery</button>
         </div>
     </section>
 
-    <div class="container search-strip-wrap">
-        <form class="search-strip" th:action="@{/rooms}" method="get" aria-label="Find a room">
-            <div class="search-strip__field">
-                <label for="homeCheckIn" class="form-label">Check-in</label>
-                <input type="date" class="form-control" id="homeCheckIn" name="checkIn" th:min="${today}" data-checkin>
-            </div>
-            <div class="search-strip__field">
-                <label for="homeCheckOut" class="form-label">Check-out</label>
-                <input type="date" class="form-control" id="homeCheckOut" name="checkOut" th:min="${today}" data-checkout>
-            </div>
-            <div class="search-strip__field">
-                <label for="homeGuests" class="form-label">Guests</label>
-                <select class="form-select" id="homeGuests" name="guests">
-                    <option value="">Any</option>
-                    <option th:each="n : ${#numbers.sequence(1, 6)}" th:value="${n}" th:text="${n}">2</option>
+    <div class="search-wrap">
+        <form class="stay-search" th:action="@{/rooms}" method="get" aria-label="Find a room">
+            <label class="stay-field">
+                <i class="bi bi-calendar4-week" aria-hidden="true"></i>
+                <span>Check-in</span>
+                <input id="homeCheckIn" type="date" name="checkIn" th:min="${today}" data-checkin aria-label="Check-in">
+                <span class="date-caption" aria-hidden="true" hidden>Select date</span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </label>
+            <label class="stay-field">
+                <i class="bi bi-calendar4-week" aria-hidden="true"></i>
+                <span>Check-out</span>
+                <input id="homeCheckOut" type="date" name="checkOut" th:min="${today.plusDays(1)}" data-checkout aria-label="Check-out">
+                <span class="date-caption" aria-hidden="true" hidden>Select date</span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </label>
+            <label class="stay-field">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Guests</span>
+                <select id="homeGuests" name="guests" aria-label="Guests">
+                    <option th:each="n : ${#numbers.sequence(1,12)}" th:value="${n}" th:selected="${n == 2}"
+                            th:text="${n == 1 ? '1 guest' : n + ' guests'}">2 guests</option>
                 </select>
-            </div>
-            <button type="submit" class="btn btn-primary search-strip__btn">
-                <i class="bi bi-search me-1" aria-hidden="true"></i>Search rooms
-            </button>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </label>
+            <button class="btn btn-primary find-stay" type="submit"><i class="bi bi-search" aria-hidden="true"></i>Search rooms</button>
         </form>
     </div>
 
-    <!-- Categories -->
-    <section class="band" id="categories">
-        <div class="container">
-            <h2 class="band__title">Rooms for every kind of stay</h2>
-            <p class="band__lead">From a quiet night away to a week with the whole family.</p>
-            <div class="row g-4">
-                <div class="col-12 col-sm-6 col-lg-3" th:each="c : ${home.categories()}">
-                    <a class="category-tile" th:href="@{/rooms(categoryId=${c.id()})}">
-                        <span class="category-tile__icon" th:classappend="'tone-' + ${c.tone()}">
-                            <i class="bi bi-door-open" aria-hidden="true"></i>
-                        </span>
-                        <h3 class="category-tile__name" th:text="${c.name()}">Deluxe Room</h3>
-                        <p class="category-tile__desc" th:text="${c.description()}">Description</p>
-                        <p class="category-tile__meta" th:if="${c.roomCount() > 0}">
-                            <span th:text="${c.roomCount()}">3</span> room<span th:if="${c.roomCount() != 1}">s</span>
-                            from <strong th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(c.fromPrice(), 1, 'COMMA', 0, 'POINT')}">4,500</strong>
-                        </p>
-                        <p class="category-tile__meta" th:unless="${c.roomCount() > 0}">No rooms available right now</p>
-                    </a>
-                </div>
+    <section class="collection shell" id="categories">
+        <div class="section-row">
+            <div>
+                <p class="kicker">Accommodation</p>
+                <h2>Rooms &amp; suites</h2>
             </div>
+            <a class="more-link" th:href="@{/rooms}" data-keep-dates>View all rooms <i class="bi bi-arrow-up-right"></i></a>
         </div>
-    </section>
-
-    <!-- Featured rooms -->
-    <section class="band band--tint" id="featured">
-        <div class="container">
-            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-                <div>
-                    <h2 class="band__title mb-1">Featured rooms</h2>
-                    <p class="band__lead mb-0">A few of our rooms, ready to book.</p>
+        <div class="stay-grid">
+            <article class="stay-card" th:each="c : ${home.categories()}">
+                <div class="stay-media">
+                    <button class="preview-photo" type="button" th:attr="aria-label=${'Preview ' + c.name()}">
+                        <img th:src="@{/img/stay-{tone}.webp(tone=${c.tone()})}" th:alt="${c.name() + ' concept'}"
+                             th:attr="data-photo=${c.name() + ' · Concept image'}" width="762" height="506">
+                    </button>
+                    <button th:replace="~{fragments/trip :: save('category', ${c.id()}, ${c.name()})}"></button>
                 </div>
-                <a class="btn btn-outline-primary" th:href="@{/rooms}">See all rooms</a>
+                <h3><a th:href="@{/rooms(categoryId=${c.id()})}" data-keep-dates th:text="${c.name()}">Standard Room</a></h3>
+                <p th:text="${c.description()}"></p>
+                <a class="stay-action" th:if="${c.roomCount() > 0}" th:href="@{/rooms(categoryId=${c.id()})}" data-keep-dates>
+                    From <span th:text="${site.currencySymbol() + ' ' + #numbers.formatDecimal(c.fromPrice(),1,'COMMA',2,'POINT')}"></span> / night
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                <a class="stay-action" th:unless="${c.roomCount() > 0}" th:href="@{/contact}" th:attr="data-enquire=${c.name()}">
+                    Ask about dates <i class="bi bi-arrow-right"></i>
+                </a>
+            </article>
+        </div>
+        <p class="image-credit">The resort and room type images are illustrations. Check individual room listings for photos and availability.</p>
+    </section>
+    <section class="band band--tint" id="featured" th:unless="${home.featuredRooms().isEmpty()}">
+        <div class="shell">
+            <div class="section-row">
+                <div><p class="kicker">Take a closer look</p><h2>Featured rooms</h2></div>
+                <a class="more-link" th:href="@{/rooms}" data-keep-dates>See all rooms <i class="bi bi-arrow-up-right"></i></a>
             </div>
-
-            <div class="row g-4" th:if="${!home.featuredRooms().isEmpty()}">
+            <div class="row g-4">
                 <div class="col-12 col-md-6 col-lg-4" th:each="room : ${home.featuredRooms()}">
                     <div th:replace="~{fragments/rooms :: card(${room})}"></div>
                 </div>
             </div>
-            <div class="empty-state panel" th:if="${home.featuredRooms().isEmpty()}">
-                <span class="empty-state__icon"><i class="bi bi-building" aria-hidden="true"></i></span>
-                <h3 class="empty-state__title">Rooms are coming soon</h3>
-                <p class="empty-state__text">New rooms will appear here as soon as they are published.</p>
-            </div>
         </div>
     </section>
 
-    <!-- Facilities -->
-    <section class="band" id="facilities" th:if="${!home.facilities().isEmpty()}">
-        <div class="container">
-            <h2 class="band__title">Facilities and services</h2>
-            <p class="band__lead">What you can expect during your stay.</p>
-            <div class="row g-3">
-                <div class="col-6 col-md-4 col-lg-3" th:each="f : ${home.facilities()}">
-                    <div class="facility-item">
-                        <i class="bi" th:classappend="${f.icon()}" aria-hidden="true"></i>
-                        <span th:text="${f.name()}">Free Wi-Fi</span>
-                    </div>
+    <section class="trip-band">
+        <div class="shell">
+            <div>
+                <p class="kicker">Stay planner</p>
+                <h2>What will your stay cost?</h2>
+                <p>Estimate the total with taxes and service charges, then split it between guests.</p>
+            </div>
+            <button type="button" data-estimate hidden class="btn btn-gold"><i class="bi bi-calculator"></i> Estimate my stay</button>
+            <noscript><a class="btn btn-gold" th:href="@{/rooms}">Search rooms</a></noscript>
+        </div>
+    </section>
+
+    <section class="band shell" id="facilities" th:unless="${home.facilities().isEmpty()}">
+        <h2 class="band__title mb-4">Room amenities</h2>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" th:each="f : ${home.facilities()}">
+                <div class="facility-item">
+                    <i class="bi" th:classappend="${f.icon()}" aria-hidden="true"></i>
+                    <span th:text="${f.name()}"></span>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Gallery -->
-    <section class="band band--tint" id="gallery" th:if="${!home.galleryImages().isEmpty()}">
-        <div class="container">
-            <h2 class="band__title">Gallery</h2>
-            <p class="band__lead">A look at our rooms.</p>
-            <div class="gallery-grid">
-                <figure class="gallery-grid__item" th:each="url : ${home.galleryImages()}">
-                    <img th:src="@{${url}}" alt="Photo of a resort room" loading="lazy">
-                </figure>
-            </div>
+    <section class="band shell" id="gallery" th:unless="${home.galleryImages().isEmpty()}">
+        <h2 class="band__title mb-4">Room photos</h2>
+        <div class="gallery-grid">
+            <button type="button" class="gallery-grid__item preview-photo" th:each="url : ${home.galleryImages()}">
+                <img th:src="@{${url}}" data-photo="Room photo" alt="View room photo" loading="lazy">
+            </button>
         </div>
     </section>
-
-    <!-- Contact -->
-    <section class="band" id="contact">
-        <div class="container">
-            <h2 class="band__title">Contact us</h2>
-            <p class="band__lead">Questions before you book? Reach the front desk.</p>
-            <div class="row g-4">
-                <div class="col-12 col-md-4">
-                    <div class="contact-item">
-                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                        <div><h3>Address</h3><p th:text="${site.address()}">Address</p></div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="contact-item">
-                        <i class="bi bi-telephone" aria-hidden="true"></i>
-                        <div><h3>Phone</h3><p th:text="${site.phone()}">Phone</p><p class="text-muted" th:text="${site.hours()}">Hours</p></div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="contact-item">
-                        <i class="bi bi-envelope" aria-hidden="true"></i>
-                        <div><h3>Email</h3><p><a th:href="'mailto:' + ${site.email()}" th:text="${site.email()}">email</a></p></div>
-                    </div>
-                </div>
-            </div>
+    <section class="band shell help-band" id="contact">
+        <div>
+            <p class="kicker">Guest services</p>
+            <h2>Before you arrive</h2>
+            <th:block th:replace="~{fragments/trip :: contactDetails}"></th:block>
+            <a class="more-link mt-3" th:href="@{/contact}">Contact the front desk <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="questions">
+            <details><summary>How do I request a booking?</summary><p>Choose your dates and number of guests. Open a room, sign in and submit your booking request. Track its status from your dashboard.</p></details>
+            <details><summary>Can I ask about an unlisted room?</summary><p>Yes. Select “Ask about dates” under the room type to prepare a message for the front desk. Sending a message does not reserve a room.</p></details>
+            <details><summary>How can I request a service?</summary><p>Browse the <a th:href="@{/services}">service list</a> and request what you need through your guest account during your stay.</p></details>
         </div>
     </section>
-
 </main>
 </body>
 </html>

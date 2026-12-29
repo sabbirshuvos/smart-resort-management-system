@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
@@ -343,6 +344,28 @@ class RoomManagementTest {
         c.setCheckOut(today.plusDays(4));
         assertThat(c.validateDates(today)).isNull();
         assertThat(c.nights()).isEqualTo(3);
+    }
+
+    @Test
+    void stayEstimateMatchesBookingWithServiceBeforeTax() throws Exception {
+        mockMvc.perform(get("/rooms/estimate").param("rate", "4500.00").param("nights", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subtotal").value(9000.0))
+                .andExpect(jsonPath("$.serviceCharge").value(450.0))
+                .andExpect(jsonPath("$.tax").value(945.0))
+                .andExpect(jsonPath("$.total").value(10395.0));
+    }
+
+    @Test
+    void stayEstimateRejectsInvalidRatesAndDates() throws Exception {
+        for (String price : List.of("0", "-1", "12.345", "1e999999", "10000000", "NaN")) {
+            mockMvc.perform(get("/rooms/estimate").param("rate", price).param("nights", "2"))
+                    .andExpect(status().isBadRequest());
+        }
+        for (String nights : List.of("0", "-1", "31")) {
+            mockMvc.perform(get("/rooms/estimate").param("rate", "200").param("nights", nights))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

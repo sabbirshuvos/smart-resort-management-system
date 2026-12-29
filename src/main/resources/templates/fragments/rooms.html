@@ -13,13 +13,14 @@
 
 <!-- Room card. room: RoomCardView -->
 <article th:fragment="card(room)" class="room-card-lg">
-    <a th:href="@{/rooms/{id}(id=${room.id()})}" class="room-card-lg__link" tabindex="-1" aria-hidden="true">
+    <button th:replace="~{fragments/trip :: save('room', ${room.id()}, ${room.categoryName() + ' ' + room.roomNumber()})}"></button>
+    <a data-keep-dates th:href="@{/rooms/{id}(id=${room.id()})}" class="room-card-lg__link" tabindex="-1" aria-hidden="true">
         <div th:replace="~{fragments/rooms :: media(${room.imageUrl()}, ${room.categoryTone()}, ${room.categoryName() + ' ' + room.roomNumber()})}"></div>
     </a>
     <div class="room-card-lg__body">
         <p class="room-card-lg__category" th:text="${room.categoryName()}">Deluxe Room</p>
         <h3 class="room-card-lg__title">
-            <a th:href="@{/rooms/{id}(id=${room.id()})}" th:text="'Room ' + ${room.roomNumber()}">Room 301</a>
+            <a data-keep-dates th:href="@{/rooms/{id}(id=${room.id()})}" th:text="'Room ' + ${room.roomNumber()}">Room 301</a>
         </h3>
         <p class="room-card-lg__desc" th:if="${room.shortDescription()}" th:text="${room.shortDescription()}">Description</p>
         <ul class="room-card-lg__meta">
@@ -38,7 +39,7 @@
                 <span th:text="${room.nights()}">2</span> night<span th:if="${room.nights() != 1}">s</span>:
                 <strong th:text="${site.currencySymbol()} + ' ' + ${#numbers.formatDecimal(room.estimatedTotal(), 1, 'COMMA', 2, 'POINT')}">9,000.00</strong>
             </p>
-            <a class="btn btn-outline-primary btn-sm" th:href="@{/rooms/{id}(id=${room.id()})}">View details</a>
+            <a class="btn btn-outline-primary btn-sm" data-keep-dates th:href="@{/rooms/{id}(id=${room.id()})}">View details</a>
         </div>
     </div>
 </article>
