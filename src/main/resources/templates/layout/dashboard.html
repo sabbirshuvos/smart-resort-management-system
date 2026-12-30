@@ -75,6 +75,9 @@
         </header>
 
         <main id="main" class="app-content">
+            <div class="demo-note mb-3 rounded" th:if="${bookingDemo}">
+                <strong>Demo resort</strong> · Bookings and invoices are for practice only.
+            </div>
             <th:block th:replace="${content}"></th:block>
         </main>
     </div>

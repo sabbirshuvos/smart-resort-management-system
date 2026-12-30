@@ -30,12 +30,12 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="checkIn">Check-in</label>
-                                <input type="date" class="form-control" id="checkIn" th:field="*{checkIn}" th:min="${today}" th:errorclass="is-invalid" required>
+                                <input type="date" class="form-control" id="checkIn" data-checkin th:field="*{checkIn}" th:min="${today}" th:errorclass="is-invalid" required>
                                 <div class="invalid-feedback" th:errors="*{checkIn}">Choose a date.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="checkOut">Check-out</label>
-                                <input type="date" class="form-control" id="checkOut" th:field="*{checkOut}" th:min="${today}" th:errorclass="is-invalid" required>
+                                <input type="date" class="form-control" id="checkOut" data-checkout th:field="*{checkOut}" th:min="${today}" th:errorclass="is-invalid" required>
                                 <div class="invalid-feedback" th:errors="*{checkOut}">Choose a date.</div>
                             </div>
                             <div class="col-md-6">
@@ -49,7 +49,8 @@
                                 <div class="invalid-feedback" th:errors="*{specialRequests}">Too long.</div>
                             </div>
                         </div>
-                        <p class="form-text mt-3">Your request is reviewed by our team. You only pay once it is confirmed and an invoice is issued.</p>
+                        <p class="form-text mt-3" th:unless="${bookingDemo}">Your request is reviewed by our team. You only pay once it is confirmed and an invoice is issued.</p>
+                        <p class="form-text mt-3" th:if="${bookingDemo}">Your demo booking will be pending until the admin approves it. No payment is collected.</p>
                         <div class="d-flex gap-2 mt-3">
                             <button type="submit" class="btn btn-gold">Send booking request</button>
                             <a class="btn btn-outline-primary" th:href="@{/rooms/{id}(id=${room.id()})}">Back to room</a>

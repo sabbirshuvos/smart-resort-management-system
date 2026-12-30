@@ -2,10 +2,14 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Room image, or a tinted placeholder when the room has no photo. tone: 0-3 -->
+<!-- Prefer actual room photos. Only the demo catalogue uses concept artwork. -->
 <div th:fragment="media(imageUrl, tone, label)" class="room-media">
     <img th:if="${imageUrl}" th:src="@{${imageUrl}}" th:alt="${label}" loading="lazy">
-    <div th:unless="${imageUrl}" class="room-media__placeholder" th:classappend="'tone-' + ${tone}" role="img"
+    <th:block th:if="${bookingDemo and imageUrl == null}">
+        <img th:src="@{/img/stay-{tone}.webp(tone=${tone})}" th:alt="${label + ' concept image'}" loading="lazy">
+        <span class="room-concept">Illustration</span>
+    </th:block>
+    <div th:if="${!bookingDemo and imageUrl == null}" class="room-media__placeholder" th:classappend="'tone-' + ${tone}" role="img"
          th:attr="aria-label=${label + ' (no photo yet)'}">
         <i class="bi bi-image" aria-hidden="true"></i>
     </div>

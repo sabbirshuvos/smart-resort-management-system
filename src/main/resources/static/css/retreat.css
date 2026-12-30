@@ -271,3 +271,12 @@ html:has(dialog[open]) { overflow:hidden; }
 .chart-box { position:relative; height:252px; min-width:0; }
 .chart-box+details { margin-top:15px; color:var(--pine); font-size:.875rem; }
 .chart-box+details summary { font-weight:600; }
+
+.demo-note {
+  padding:9px 18px; background:#f0e8d7; color:#3d493d; font-size:.88rem; text-align:center; text-wrap:balance;
+}
+.room-concept {
+  position:absolute; bottom:10px; left:12px; border-radius:20px; padding:3px 10px;
+  background:#092d2bc9; color:#fff; font-size:.72rem; letter-spacing:.03em;
+}
+.room-thumb .room-concept { display:none; }

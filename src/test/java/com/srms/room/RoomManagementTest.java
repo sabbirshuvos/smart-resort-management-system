@@ -439,6 +439,30 @@ class RoomManagementTest {
     // ------------------------------------------------------------------ demo data
 
     @Test
+    void sampleCataloguePublishesSevenRoomsAndExcludes102() throws Exception {
+        new DemoRoomSeeder(roomRepository, categoryRepository, facilityRepository).run(null);
+        RoomSearchCriteria stay = new RoomSearchCriteria();
+        stay.setCheckIn(LocalDate.now().plusDays(2));
+        stay.setCheckOut(LocalDate.now().plusDays(4));
+        assertThat(browseService.search(stay, 0).getContent()).extracting(RoomCardView::roomNumber)
+                .containsExactlyInAnyOrder("101", "201", "202", "301", "302", "401", "402");
+        stay.setGuests(6);
+        assertThat(browseService.search(stay, 0).getContent()).extracting(RoomCardView::roomNumber)
+                .containsExactly("402");
+        Long inactiveId = roomRepository.findAll().stream().filter(r -> "102".equals(r.getRoomNumber()))
+                .findFirst().orElseThrow().getId();
+        mockMvc.perform(get("/rooms/" + inactiveId)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/book").param("roomId", inactiveId.toString())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void sampleCatalogueDoesNotChangeExistingInventory() {
+        createRoom("A12", standard, "3200.00", 2, RoomStatus.ACTIVE);
+        new DemoRoomSeeder(roomRepository, categoryRepository, facilityRepository).run(null);
+        assertThat(roomRepository.findAll()).extracting(Room::getRoomNumber).containsExactly("A12");
+    }
+
+    @Test
     void demoSeederCreatesEightRoomsOnlyOnce() {
         DemoRoomSeeder seeder = new DemoRoomSeeder(roomRepository, categoryRepository, facilityRepository);
 

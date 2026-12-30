@@ -19,6 +19,9 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header th:replace="~{fragments/chrome :: siteHeader}"></header>
 
+<div class="demo-note" th:if="${bookingDemo and title != 'Welcome'}">
+    <strong>Demo resort</strong> · Sample rooms only. No real stay or payment.
+</div>
 <th:block th:replace="${content}"></th:block>
 
 <th:block th:replace="~{fragments/trip :: tools}"></th:block>

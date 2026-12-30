@@ -24,7 +24,7 @@ import com.srms.room.repository.RoomCategoryRepository;
 import com.srms.room.repository.RoomRepository;
 
 /**
- * Creates 8 sample rooms for local development.
+ * Local development runner. The separate, opt-in showcase reuses only the catalogue.
  * Runs only in the "dev" profile AND only when SRMS_DEMO_DATA=true. It never runs in production,
  * and it does nothing if rooms already exist.
  */
@@ -55,6 +55,12 @@ public class DemoRoomSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        populateEmptyCatalogue(roomRepository, categoryRepository, facilityRepository);
+    }
+
+    /** Shared inventory only. Call inside a transaction, with the appropriate profile guard. */
+    static void populateEmptyCatalogue(RoomRepository roomRepository, RoomCategoryRepository categoryRepository,
+                                       FacilityRepository facilityRepository) {
         if (roomRepository.count() > 0) {
             log.info("Demo data skipped: rooms already exist.");
             return;

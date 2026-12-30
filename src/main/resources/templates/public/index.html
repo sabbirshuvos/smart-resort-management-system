@@ -8,7 +8,8 @@
         <div class="retreat-copy">
             <p class="overline">Welcome to <span th:text="${resortName}">Smart Resort</span></p>
             <h1>Where time <em>slows down.</em></h1>
-            <p class="retreat-intro">Find your room, plan your stay and wake up at your own pace.</p>
+            <p class="retreat-intro" th:unless="${bookingDemo}">Find your room, plan your stay and wake up at your own pace.</p>
+            <p class="retreat-intro" th:if="${bookingDemo}">Try a demo booking. No real reservations or payments.</p>
             <button class="gallery-link" type="button" data-gallery hidden><i class="bi bi-images" aria-hidden="true"></i> View gallery</button>
         </div>
     </section>
