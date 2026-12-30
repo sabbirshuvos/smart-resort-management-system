@@ -1,10 +1,17 @@
 # Smart Resort Management System (SRMS)
 
-Spring Boot 3.5 + Thymeleaf + MySQL 8 modular monolith for a resort: public website, guest booking and billing, staff management, tasks, services, feedback, notifications, dashboards and reports. See `PROJECT_CONTEXT.md` for architecture and conventions and `PROGRESS.md` for status.
+**[Open the live resort demo ↗](https://smart-resort-production.up.railway.app/)** · [Browse rooms](https://smart-resort-production.up.railway.app/rooms) · [Create a guest account](https://smart-resort-production.up.railway.app/register) · [Sign in](https://smart-resort-production.up.railway.app/login)
 
-> **Verification status:** the Phase 6-15 code was written without access to Maven or MySQL. It has **not been compiled or run** by the author. The automated tests exist but have **not been executed**. Follow "Verify locally" below before relying on it.
+[![Smart Resort demo, showing the pool at sunset](src/main/resources/static/img/retreat.webp)](https://smart-resort-production.up.railway.app/)
+
+Search for a room by date and guest count, save your favourites, and estimate the total with tax and service charges. Sign in as a guest to request a booking. An admin can approve the request and issue a sample invoice.
+
+> **Demo only.** The rooms and images are illustrative. No real stay is reserved and no money is collected.
+
+The demo runs on Railway from this repository’s `main` branch. Spring Boot 3.5, Thymeleaf and MySQL power both the guest website and staff dashboards. See [Project context](PROJECT_CONTEXT.md) for the architecture.
 
 ## Features
+
 - **Public site:** home, room search with real availability, room details, services, guest reviews, about, contact form (stored for admins).
 - **Guests:** register, book rooms (pending until approved), booking history, free cancellation window, invoices and demo payments, request resort services during a stay, leave reviews after check-out, file complaints, notifications.
 - **Admin:** bookings (approve / reject / cancel / check-in / check-out), billing (discounts, charges, payments, tax and service-charge settings), employees and departments, shifts, attendance, leave, tasks, service catalogue and requests, reviews, complaints, contact messages, announcements, reports with CSV export, audit log.
@@ -13,7 +20,8 @@ Spring Boot 3.5 + Thymeleaf + MySQL 8 modular monolith for a resort: public webs
 - Money uses `BigDecimal`; overlapping confirmed bookings are blocked by a room-row lock plus an overlap query; passwords use BCrypt; CSRF is on; payments are a **demo workflow only** (no card data is ever collected or stored).
 
 ## Requirements
-JDK 21, Maven 3.9+, MySQL 8.x, internet on first run (Bootstrap, icons, fonts and Chart.js load from CDNs).
+
+Use JDK 21, Maven 3.9+ and MySQL 8.x for local development. Bootstrap and Chart.js load from a CDN. Fonts and icons are bundled with the app.
 
 ## Setup
 1. Create the database and user: edit the password in `database/setup-mysql.sql`, then run `mysql -u root -p < database/setup-mysql.sql`.
@@ -21,7 +29,11 @@ JDK 21, Maven 3.9+, MySQL 8.x, internet on first run (Bootstrap, icons, fonts an
 3. Start: `mvn spring-boot:run`. Flyway applies V1-V11 automatically.
 
 ## Environment variables
+
 `DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD`, `SRMS_ADMIN_EMAIL, SRMS_ADMIN_PASSWORD, SRMS_ADMIN_NAME`, `SRMS_DEMO_DATA` (dev only, 8 sample rooms), `UPLOAD_DIR`, `SPRING_PROFILES_ACTIVE`.
+
+For a hosted demo, `SRMS_SHOWCASE_ENABLED=true` enables demo labels and performs a one-time setup on the `prod` profile. An empty catalogue receives eight sample rooms, including room 102 under maintenance. Existing rooms are left intact.
+
 Business settings live in `application.yml` under `srms.*` (free cancellation hours = 24, default tax 10 %, service charge 5 %, site address/phone/email). Tax and service charge can be changed later at **Admin > Billing > Settings**; changes affect new invoices only.
 
 ## First admin and first staff
@@ -31,6 +43,9 @@ Business settings live in `application.yml` under `srms.*` (free cancellation ho
 4. Admin > Rooms: add rooms (or set `SRMS_DEMO_DATA=true` in dev). Admin > Services: add the service catalogue.
 
 ## Tests
+
+All 88 tests passed for [the demo release](https://github.com/sabbirshuvos/smart-resort-management-system/commit/6e4802bc34e5165f27371f91c13aad4095b91a99). A separate local MySQL check covered guest registration, booking approval, invoice creation and overlapping dates.
+
 `mvn clean test` (H2 in MySQL mode, no MySQL needed). New test classes:
 `BillingCalculatorTest`, `BookingBillingFlowTest` (overlap, availability, approval, invoice, payments, refund on cancel, ownership), `RoleAccessTest` (URL roles, CSRF, guest ownership, public pages), `StaffScopeAndLeaveTest` (employee codes, manager department scope, leave approval cancelling shifts), `MigrationFilesTest` (file naming, no destructive SQL).
 **Not covered by automated tests:** the MySQL migrations themselves (H2 builds the schema with Flyway off), every page's rendering, tasks and service-request flows, feedback, reports and CSV export, announcements. Check those by hand using the list below.
@@ -45,7 +60,7 @@ Backup: `mysqldump -u srms_user -p --single-transaction --routines srms_db > srm
 Always back up before upgrading. Rolling back V4-V11 means restoring that backup (Flyway has no automatic undo).
 
 ## Known limitations
-- Not compiled or run by the author (see top).
+
 - No admin walk-in booking creation; staff handle guest-made bookings only.
 - The existing room module does not write audit entries yet.
 - Payments are a demo; no gateway, no real card handling.
