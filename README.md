@@ -2,6 +2,8 @@
 
 **[Open the live resort demo ↗](https://smart-resort-production.up.railway.app/)** · [Browse rooms](https://smart-resort-production.up.railway.app/rooms) · [Create a guest account](https://smart-resort-production.up.railway.app/register) · [Sign in](https://smart-resort-production.up.railway.app/login)
 
+[![Resort tests](https://github.com/sabbirshuvos/smart-resort-management-system/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/sabbirshuvos/smart-resort-management-system/actions/workflows/checks.yml) · [Portfolio case study](https://sabbirshuvos.github.io/#resort)
+
 [![Smart Resort demo, showing the pool at sunset](src/main/resources/static/img/retreat.webp)](https://smart-resort-production.up.railway.app/)
 
 Search for a room by date and guest count, save your favourites, and estimate the total with tax and service charges. Sign in as a guest to request a booking. An admin can approve the request and issue a sample invoice.
@@ -66,3 +68,14 @@ Always back up before upgrading. Rolling back V4-V11 means restoring that backup
 - Payments are a demo; no gateway, no real card handling.
 - No email sending or password-reset by email (admins reset passwords).
 - The home page does not show featured reviews (they are on /reviews).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Guest[Guest portal] --> Access[Spring Security]
+    Staff[Staff dashboard] --> Access
+    Access --> Service[Booking and billing services]
+    Service --> DB[(MySQL)]
+    Flyway[Flyway migrations] --> DB
+```
